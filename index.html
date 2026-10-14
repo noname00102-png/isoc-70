@@ -96,6 +96,14 @@ input,select,textarea{max-width:100%}
 .personnel-status{min-width:96px}.duty-cycle{min-width:180px}.duty-current{display:inline-flex;align-items:center;gap:6px;font-weight:700}.duty-unknown{color:#6b7280}.duty-note{margin:10px 0 12px}.duty-badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef5ff;color:#173f67;font-weight:700}.duty-period-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:700px){.duty-period-grid{grid-template-columns:1fr}.duty-cycle{min-width:165px}}
 
 
+
+.personnel-history-toolbar{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(150px,.8fr) auto;gap:9px;align-items:center;margin:12px 0}
+.personnel-history-toolbar input,.personnel-history-toolbar select{padding:9px;border:1px solid #d5dce7;border-radius:8px;background:#fff;min-height:42px;width:100%}
+.history-status{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.history-status.current{background:#eaf7ee;color:#15803d}.history-status.ended{background:#f1f3f6;color:#667085}.history-status.future{background:#fff1e8;color:#c2410c}
+.personnel-history-table{min-width:850px}
+@media(max-width:720px){.personnel-history-toolbar{grid-template-columns:1fr}}
+
 .main.allowance-active>.top{display:none}
 .report-page-card{overflow:hidden}
 .report-toolbar{align-items:end}
@@ -1954,7 +1962,7 @@ html,body{width:100%;min-width:0;max-width:100%;}
     </div>
 
     <div class="personnel-toolbar">
-      <input id="peopleSearch" placeholder="🔍 ค้นหาชื่อหรือเลขกำลังพล..." aria-label="ค้นหากำลังพล">
+      <input id="peopleSearch" placeholder="🔍 ค้นหาชื่อกำลังพล..." aria-label="ค้นหากำลังพล">
       <select id="peopleStatusFilter" aria-label="กรองสถานะ">
         <option value="active">กำลังพลปัจจุบัน</option>
         <option value="inactive">พ้นหน้าที่</option>
@@ -1972,9 +1980,9 @@ html,body{width:100%;min-width:0;max-width:100%;}
       <table class="table personnel-table">
         <thead>
           <tr>
+            <th style="width:64px;text-align:center">ลำดับ</th>
             <th>กำลังพล</th>
             <th>ส่วน/ชุด</th>
-            <th>เลขกำลังพล</th>
             <th>รอบปฏิบัติหน้าที่</th>
             <th>สถานะ</th>
             <th>ภารกิจวันนี้</th>
@@ -1993,6 +2001,26 @@ html,body{width:100%;min-width:0;max-width:100%;}
       </div>
       <div class="muted" style="margin-top:7px">กำลังพลแต่ละรายต้องระบุรอบปฏิบัติหน้าที่จากข้อมูลจริง ระบบจะไม่เดารอบให้รายชื่อเดิมที่ยังไม่มีข้อมูล</div>
     </div>
+
+    <details class="card duty-history-collapse" style="margin-top:16px">
+      <summary class="duty-history-summary" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;list-style-position:inside">
+        <span><h3 style="display:inline;margin:0 0 4px">🗂️ ประวัติการปฏิบัติหน้าที่</h3><span class="subtle" style="display:block;margin-top:4px">หนึ่งคนมีได้หลายห้วงเวลา เก็บประวัติเดิมไว้ และแสดงสถานะตามวันที่จริง</span></span>
+        <span class="muted duty-history-toggle-label">กดเพื่อขยาย / พับเก็บ</span>
+      </summary>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <button id="addDutyHistory" class="primary" type="button">＋ เพิ่มห้วงปฏิบัติหน้าที่</button>
+      </div>
+      <div class="personnel-history-toolbar">
+        <input id="dutyHistorySearch" placeholder="🔍 ค้นหาชื่อกำลังพลหรือเลขที่คำสั่ง" aria-label="ค้นหาประวัติการปฏิบัติหน้าที่">
+        <select id="dutyHistoryFiscalYear" aria-label="กรองปีงบประมาณ"><option value="all">ทุกปีงบประมาณ</option></select>
+        <span id="dutyHistoryCount" class="muted">— รายการ</span>
+      </div>
+      <div class="table-wrap"><table class="table personnel-history-table">
+        <thead><tr><th>กำลังพล</th><th>ปีงบประมาณ</th><th>เริ่มปฏิบัติหน้าที่</th><th>วันสิ้นสุด</th><th>สถานะ ณ วันนี้</th><th>รอบ</th><th>คำสั่ง</th><th>จัดการ</th></tr></thead>
+        <tbody id="personnelDutyHistoryTable"><tr><td colspan="8" class="empty">กำลังโหลดประวัติ...</td></tr></tbody>
+      </table></div>
+      <div class="muted" style="margin-top:8px">หลักเกณฑ์สถานะ: ก่อนวันเริ่ม = ยังไม่เริ่ม · ตั้งแต่วันเริ่มจนถึงก่อนวันสิ้นสุด = ปฏิบัติหน้าที่ · ตั้งแต่วันสิ้นสุดเป็นต้นไป = พ้นหน้าที่</div>
+    </details>
 
     <details class="personnel-evidence order-evidence-collapsed" style="margin-top:14px">
       <summary>📄 หลักฐานคำสั่ง</summary>
@@ -2201,12 +2229,24 @@ html,body{width:100%;min-width:0;max-width:100%;}
 <form id="personnelForm" class="formgrid" style="margin-top:12px">
 <input id="personnelId" type="hidden">
 <div class="field full"><label>ชื่อ-นามสกุล</label><input id="personnelName" maxlength="200" required></div>
-<div class="field"><label>เลขกำลังพล</label><input id="personnelNo" type="number" inputmode="numeric"></div>
 <div class="field"><label>สถานะ</label><select id="personnelActive"><option value="true">🟢 ปฏิบัติงาน</option><option value="false">⚪ พ้นหน้าที่</option></select></div>
 <div class="field full"><label>ส่วน/ชุดกำลังพล <span class="required-mark">*</span></label><select id="personnelSection" required><option value="">— กรุณาเลือกส่วน/ชุด —</option><option value="กอ.รมน.จังหวัด ม.ห.">กอ.รมน.จังหวัด ม.ห.</option><option value="ชุดครูฝึก อพป.">ชุดครูฝึก อพป.</option><option value="กำลังพลชุดขุนด่าน">กำลังพลชุดขุนด่าน</option></select></div>
 <div class="field full"><label>รอบปฏิบัติหน้าที่</label><select id="personnelDutyCycle"><option value="">— ยังไม่ระบุ —</option><option value="apr_sep">🟢 1 เม.ย. – 30 ก.ย.</option><option value="oct_mar">🔵 1 ต.ค. – 31 มี.ค.</option></select></div>
 <div id="personnelValidation" class="notice full">เพิ่มชื่อใหม่จะไม่กระทบแผนงานเดิม</div>
 <div class="full"><button class="primary" type="submit">บันทึกข้อมูล</button></div>
+</form></div></div>
+<div id="dutyHistoryModal" class="modal hidden"><div class="modalbox" style="max-width:760px;height:auto;max-height:calc(100vh - 36px)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 id="dutyHistoryModalTitle">🗂️ เพิ่มห้วงปฏิบัติหน้าที่</h3><button id="closeDutyHistoryModal" class="secondary" type="button">ปิด</button></div>
+<form id="dutyHistoryForm" class="formgrid" style="margin-top:14px">
+<input id="dutyHistoryId" type="hidden">
+<div class="field full"><label>กำลังพล</label><select id="dutyHistoryPersonnel" required></select></div>
+<div class="field"><label>วันที่เริ่มปฏิบัติหน้าที่</label><input id="dutyHistoryStart" type="date" required></div>
+<div class="field"><label>วันสิ้นสุดการปฏิบัติหน้าที่ (เว้นว่างหากยังไม่กำหนด)</label><input id="dutyHistoryEnd" type="date"></div>
+<div class="field full"><label>รอบปฏิบัติหน้าที่</label><select id="dutyHistoryCycle" required><option value="apr_sep">1 เม.ย. – 30 ก.ย.</option><option value="oct_mar">1 ต.ค. – 31 มี.ค.</option></select></div>
+<div class="field"><label>เลขที่คำสั่ง (ถ้ามี)</label><input id="dutyHistoryOrderNo" maxlength="200"></div>
+<div class="field"><label>วันที่คำสั่ง (ถ้ามี)</label><input id="dutyHistoryOrderDate" type="date"></div>
+<div id="dutyHistoryValidation" class="notice full">การกลับมาปฏิบัติหน้าที่ให้เพิ่มห้วงใหม่ ระบบจะไม่เขียนทับประวัติเดิม</div>
+<div class="full"><button class="primary" type="submit">บันทึกห้วงปฏิบัติหน้าที่</button></div>
 </form></div></div>
 <div id="modal" class="modal hidden"><div class="modalbox">
 <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="modalTitle">📝 ลงแผนปฏิบัติงาน</h3><button id="closeModal" class="secondary">ปิด</button></div>
@@ -2278,7 +2318,7 @@ document.querySelectorAll('.nav button').forEach(button=>{
 const SUPABASE_URL='https://fbehuqojyebgaeoxubud.supabase.co';
 const SUPABASE_KEY='sb_publishable_91PHdBPTs1hI2cMzKkD8bg_q_PGjxsf';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let people=[],personnelAll=[],vehicles=[],projects=[],plans=[],planPeople=[],fuels=[],allowances=[],fuelBudgets=[],fuelBackendReady=false,cursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let people=[],personnelAll=[],dutyCycles=[],vehicles=[],projects=[],plans=[],planPeople=[],fuels=[],allowances=[],fuelBudgets=[],fuelBackendReady=false,cursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
 function localDate(y,m,d){const dt=new Date(y,m,d);return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`}
 const today=()=>localDate(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
@@ -2346,14 +2386,23 @@ async function load(){
  $('globalError').classList.add('hidden');
  setDbStatus(false,'🔴 กำลังตรวจสอบการเชื่อมต่อฐานข้อมูล');
  try{
- [personnelAll,vehicles,projects,plans,planPeople,allowances]=await Promise.all([
+ [personnelAll,vehicles,projects,plans,planPeople,allowances,dutyCycles]=await Promise.all([
  q('personnel'),
  q('vehicles').then(x=>x.filter(a=>a.active)),
  q('projects').then(x=>x.filter(a=>a.active)),
  q('plans').then(x=>x.filter(a=>a.status==='planned')),
- q('plan_personnel'),q('allowance_transactions')
+ q('plan_personnel'),q('allowance_transactions'),q('personnel_duty_cycles')
  ]);
  try{[fuelBudgets,fuels]=await Promise.all([q('fuel_allocations'),q('fuel_refills')]);fuelBackendReady=true}catch(fuelError){console.warn('Fuel control schema unavailable',fuelError);fuelBudgets=[];fuels=[];fuelBackendReady=false}
+ // When dated duty history exists, derive current personnel status from its date interval.
+ // Keep the stored active flag for legacy personnel with no dated history.
+ const statusDate=today();
+ personnelAll=personnelAll.map(person=>{
+  const datedCycles=dutyCycles.filter(c=>c.personnel_id===person.id&&c.start_date);
+  if(!datedCycles.length)return person;
+  const currentCycle=datedCycles.find(c=>c.start_date<=statusDate&&(!c.end_date||statusDate<c.end_date));
+  return {...person,active:!!currentCycle,duty_cycle:currentCycle?.duty_cycle||person.duty_cycle};
+ });
  applyAccessFilter();
  people=personnelAll.filter(a=>a.active);
  setDbStatus(true,'🟢 ฐานข้อมูลเชื่อมต่อแล้ว');
@@ -2405,7 +2454,7 @@ function render(){
  $('dashFollowupRows').innerHTML=follow.length?follow.map((x,i)=>`<div class="dash-follow-item"><i class="follow-dot ${i===0?'red':i===1?'orange':'yellow'}"></i><span>${esc(x)}</span></div>`).join(''):'<div class="dash-empty">ไม่มีประเด็นที่ต้องติดตามจากข้อมูลวันนี้</div>';
 
  $('vehicleStatus')?.replaceChildren(); $('peopleStatus')?.replaceChildren(); $('conflictSummary')?.replaceChildren();
- renderPeople();renderPersonnelAdmin();renderOrderEvidence();renderVehicles();renderProjects();renderCalendar();renderFuel();renderAllowance();renderBudget();renderReport();renderSettings();renderDailyStatus();
+ renderPeople();renderPersonnelAdmin();renderDutyHistory();renderOrderEvidence();renderVehicles();renderProjects();renderCalendar();renderFuel();renderAllowance();renderBudget();renderReport();renderSettings();renderDailyStatus();
 }
 
 function renderDailyStatus(){
@@ -2488,35 +2537,99 @@ function renderPersonnelAdmin(){
  if($('personnelInactiveCount'))$('personnelInactiveCount').textContent=inactiveCount;
  if($('personnelCycleCount'))$('personnelCycleCount').textContent=cycleCount;
  if($('personnelMissionCount'))$('personnelMissionCount').textContent=missionCount;
- const rows=personnelAll.filter(p=>{const ms=filter==='all'||(filter==='active'?p.active:!p.active);const mt=!term||String(p.full_name||'').toLowerCase().includes(term)||String(p.personnel_no??'').includes(term)||String(p.personnel_section||'').toLowerCase().includes(term);return ms&&mt&&(sectionFilter==='all'||p.personnel_section===sectionFilter)});
- $('peopleAdminTable').innerHTML=rows.length?rows.map(p=>{
+ const rows=personnelAll.filter(p=>{const ms=filter==='all'||(filter==='active'?p.active:!p.active);const mt=!term||String(p.full_name||'').toLowerCase().includes(term)||String(p.personnel_section||'').toLowerCase().includes(term);return ms&&mt&&(sectionFilter==='all'||p.personnel_section===sectionFilter)});
+ $('peopleAdminTable').innerHTML=rows.length?rows.map((p,index)=>{
   const matches=plansOn(td).filter(pl=>planPeople.some(x=>x.plan_id===pl.id&&x.personnel_id===p.id));
   const mission=matches.length?matches.map(pl=>pl.plan_type==='official_trip'?'🧑‍💼 ไปราชการ':'🎯 '+esc(pname(pl.project_id))).join(' / '):'🟢 ว่าง';
   const status=p.active?'<span class="pill ok">ปฏิบัติงาน</span>':'<span class="pill none">พ้นหน้าที่</span>';
   const action=(accessRole==='admin'||accessRole==='personnel_officer')?(p.active?`<div class="personnel-actions"><button type="button" class="secondary" onclick="editPersonnel('${p.id}')">แก้ไข</button><button type="button" class="dangerbtn" onclick="deactivatePersonnel('${p.id}')">พ้นหน้าที่</button></div>`:`<div class="personnel-actions"><button type="button" class="secondary" onclick="editPersonnel('${p.id}')">แก้ไข</button><button type="button" class="primary" onclick="activatePersonnel('${p.id}')">เปิดใช้งาน</button></div>`):'<span class="pill none">ดูอย่างเดียว</span>';
   const duty=dutyCycleLabel(p.duty_cycle);
   const dutyClass=p.duty_cycle?'':'duty-unknown';
-  return `<tr><td class="personnel-name"><b>${esc(p.full_name)}</b><span class="personnel-sub">${p.active?'กำลังพลปัจจุบัน':'พ้นหน้าที่'}</span></td><td><span class="pill ${p.personnel_section==='กอ.รมน.จังหวัด ม.ห.'?'ok':'blue'}">${esc(p.personnel_section||'ยังไม่ระบุ')}</span></td><td>${p.personnel_no??'—'}</td><td class="personnel-duty duty-cycle ${dutyClass}">${duty}</td><td class="personnel-status">${status}</td><td>${mission}</td><td>${action}</td></tr>`;
+  return `<tr><td style="text-align:center;font-weight:700;color:var(--muted)">${index+1}</td><td class="personnel-name"><b>${esc(p.full_name)}</b><span class="personnel-sub">${p.active?'กำลังพลปัจจุบัน':'พ้นหน้าที่'}</span></td><td><span class="pill ${p.personnel_section==='กอ.รมน.จังหวัด ม.ห.'?'ok':'blue'}">${esc(p.personnel_section||'ยังไม่ระบุ')}</span></td><td class="personnel-duty duty-cycle ${dutyClass}">${duty}</td><td class="personnel-status">${status}</td><td>${mission}</td><td>${action}</td></tr>`;
  }).join(''):'<tr><td colspan="7" class="empty">ไม่พบข้อมูลกำลังพลตามเงื่อนไข</td></tr>';
 }
+function dutyFiscalYear(startDate){
+ if(!startDate)return null;
+ const d=new Date(startDate+'T00:00:00');if(Number.isNaN(d.getTime()))return null;
+ return d.getFullYear()+(d.getMonth()>=9?544:543);
+}
+function dutyHistoryStatus(row,at=today()){
+ if(row.start_date&&at<row.start_date)return {label:'ยังไม่เริ่ม',cls:'future'};
+ if(row.end_date&&at>=row.end_date)return {label:'พ้นหน้าที่',cls:'ended'};
+ if(row.start_date&&at>=row.start_date)return {label:'ปฏิบัติหน้าที่',cls:'current'};
+ return {label:'ไม่ระบุวันที่',cls:'ended'};
+}
+function dutyHistoryDate(v){if(!v)return '—';const d=new Date(v+'T00:00:00');return Number.isNaN(d.getTime())?esc(v):new Intl.DateTimeFormat('th-TH',{day:'2-digit',month:'short',year:'numeric'}).format(d)}
+function renderDutyHistory(){
+ const tbody=$('personnelDutyHistoryTable');if(!tbody)return;
+ const search=String($('dutyHistorySearch')?.value||'').trim().toLowerCase();
+ const fy=$('dutyHistoryFiscalYear')?.value||'all';
+ const years=[...new Set(dutyCycles.map(x=>dutyFiscalYear(x.start_date)).filter(Boolean))].sort((a,b)=>b-a);
+ const fySelect=$('dutyHistoryFiscalYear');
+ if(fySelect){const current=fySelect.value||'all';const wanted=['<option value="all">ทุกปีงบประมาณ</option>',...years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`)].join('');if(fySelect.innerHTML!==wanted)fySelect.innerHTML=wanted;if([...fySelect.options].some(o=>o.value===current))fySelect.value=current;}
+ const peopleById=new Map(personnelAll.map(p=>[p.id,p]));
+ const historyRows=dutyCycles.filter(x=>{
+  const p=peopleById.get(x.personnel_id);const name=String(p?.full_name||'').toLowerCase();const order=String(x.order_no||'').toLowerCase();
+  return (!search||name.includes(search)||order.includes(search))&&(fy==='all'||String(dutyFiscalYear(x.start_date)||'')===String(fy));
+ }).sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+ // In the all-years view, include every real personnel record even if no duty-history row exists yet.
+ // Never synthesize people; names come only from public.personnel loaded by load().
+ const peopleWithoutHistory=fy==='all'?personnelAll.filter(p=>!dutyCycles.some(c=>c.personnel_id===p.id)&&(!search||String(p.full_name||'').toLowerCase().includes(search))):[];
+ const totalRows=historyRows.length+peopleWithoutHistory.length;
+ if($('dutyHistoryCount'))$('dutyHistoryCount').textContent=`${totalRows} รายการ · บุคลากร ${new Set([...historyRows.map(x=>x.personnel_id),...peopleWithoutHistory.map(p=>p.id)]).size} คน`;
+ if(!totalRows){tbody.innerHTML='<tr><td colspan="8" class="empty">ไม่พบข้อมูลตามเงื่อนไข หากข้อมูลไม่ครบให้ตรวจสอบสิทธิ์อ่านตาราง personnel และ personnel_duty_cycles</td></tr>';return;}
+ const canEdit=accessRole==='admin'||accessRole==='personnel_officer';
+ const historyHtml=historyRows.map(x=>{
+  const p=peopleById.get(x.personnel_id);const status=dutyHistoryStatus(x);const fyValue=dutyFiscalYear(x.start_date);
+  const cycle=dutyCycleLabel(x.duty_cycle);const order=[x.order_no?`เลขที่ ${esc(x.order_no)}`:'',x.order_date?`ลง ${dutyHistoryDate(x.order_date)}`:''].filter(Boolean).join('<br>')||'—';
+  return `<tr><td><b>${esc(p?.full_name||'ไม่พบข้อมูลบุคลากร')}</b><div class="subtle">${esc(p?.personnel_section||'')}</div></td><td>${fyValue?`พ.ศ. ${fyValue}`:'—'}</td><td>${dutyHistoryDate(x.start_date)}</td><td>${dutyHistoryDate(x.end_date)}</td><td><span class="history-status ${status.cls}">${status.label}</span></td><td>${esc(cycle)}</td><td>${order}</td><td>${canEdit?`<button type="button" class="secondary" onclick="editDutyHistory('${x.id}')">แก้ไข</button>`:'<span class="muted">ดูอย่างเดียว</span>'}</td></tr>`;
+ }).join('');
+ const noHistoryHtml=peopleWithoutHistory.map(p=>`<tr><td><b>${esc(p.full_name||'ไม่ระบุชื่อ')}</b><div class="subtle">${esc(p.personnel_section||'')}</div></td><td>—</td><td>—</td><td>—</td><td><span class="history-status ended">ยังไม่มีประวัติการปฏิบัติหน้าที่</span></td><td>${esc(dutyCycleLabel(p.duty_cycle)||'ยังไม่ระบุรอบ')}</td><td>—</td><td>${canEdit?`<button type="button" class="secondary" onclick="openDutyHistoryModalForPersonnel('${p.id}')">＋ เพิ่มห้วง</button>`:'<span class="muted">ดูอย่างเดียว</span>'}</td></tr>`).join('');
+ tbody.innerHTML=historyHtml+noHistoryHtml;
+ const add=$('addDutyHistory');if(add)add.hidden=!canEdit;
+}
+function openDutyHistoryModalForPersonnel(personnelId){openDutyHistoryModal();const select=$('dutyHistoryPersonnel');if(select&&personnelAll.some(p=>p.id===personnelId))select.value=personnelId;}
+
+function openDutyHistoryModal(id=''){
+ if(accessRole!=='admin'&&accessRole!=='personnel_officer'){alert('🔴 ไม่มีสิทธิ์จัดการประวัติการปฏิบัติหน้าที่');return;}
+ const row=id?dutyCycles.find(x=>x.id===id):null;if(id&&!row)return;
+ $('dutyHistoryId').value=row?.id||'';$('dutyHistoryModalTitle').textContent=row?'✏️ แก้ไขประวัติการปฏิบัติหน้าที่':'🗂️ เพิ่มห้วงปฏิบัติหน้าที่';
+ $('dutyHistoryPersonnel').innerHTML=personnelAll.slice().sort((a,b)=>String(a.full_name||'').localeCompare(String(b.full_name||''),'th')).map(p=>`<option value="${p.id}">${esc(p.full_name)}</option>`).join('');
+ $('dutyHistoryPersonnel').value=row?.personnel_id||personnelAll[0]?.id||'';$('dutyHistoryStart').value=row?.start_date||today();$('dutyHistoryEnd').value=row?.end_date||'';$('dutyHistoryCycle').value=row?.duty_cycle||currentDutyCycle();$('dutyHistoryOrderNo').value=row?.order_no||'';$('dutyHistoryOrderDate').value=row?.order_date||'';
+ $('dutyHistoryValidation').className='notice';$('dutyHistoryValidation').textContent='การกลับมาปฏิบัติหน้าที่ให้เพิ่มห้วงใหม่ ระบบจะไม่เขียนทับประวัติเดิม';
+ $('dutyHistoryModal').classList.remove('hidden');
+}
+function editDutyHistory(id){openDutyHistoryModal(id)}
+async function saveDutyHistory(e){
+ e.preventDefault();
+ const notice=$('dutyHistoryValidation');if(accessRole!=='admin'&&accessRole!=='personnel_officer'){notice.className='notice bad';notice.textContent='🔴 ไม่มีสิทธิ์จัดการประวัติการปฏิบัติหน้าที่';return;}
+ const id=$('dutyHistoryId').value;const personnel_id=$('dutyHistoryPersonnel').value;const start_date=$('dutyHistoryStart').value;const end_date=$('dutyHistoryEnd').value||null;const duty_cycle=$('dutyHistoryCycle').value;const order_no=$('dutyHistoryOrderNo').value.trim()||null;const order_date=$('dutyHistoryOrderDate').value||null;
+ if(!personnel_id||!start_date){notice.className='notice bad';notice.textContent='🔴 กรุณาเลือกกำลังพลและวันที่เริ่มปฏิบัติหน้าที่';return;}
+ if(end_date&&end_date<=start_date){notice.className='notice bad';notice.textContent='🔴 วันสิ้นสุดต้องอยู่หลังวันเริ่มปฏิบัติหน้าที่ เพราะสถานะจะเปลี่ยนเป็นพ้นหน้าที่ตั้งแต่วันสิ้นสุด';return;}
+ const overlaps=dutyCycles.some(x=>x.id!==id&&x.personnel_id===personnel_id&&(!end_date||!x.start_date||x.start_date<end_date)&&(!x.end_date||x.end_date>start_date));
+ if(overlaps){notice.className='notice bad';notice.textContent='🔴 ห้วงวันที่ทับซ้อนกับประวัติเดิมของกำลังพลคนนี้ กรุณาตรวจสอบวันที่ก่อนบันทึก';return;}
+ const payload={personnel_id,start_date,end_date,duty_cycle,order_no,order_date};
+ const result=id?await db.from('personnel_duty_cycles').update(payload).eq('id',id):await db.from('personnel_duty_cycles').insert(payload);
+ if(result.error){notice.className='notice bad';notice.textContent='🔴 บันทึกประวัติไม่สำเร็จ: '+result.error.message;return;}
+ $('dutyHistoryModal').classList.add('hidden');await load();
+}
+
 function openPersonnelModal(id=''){
  if(accessRole!=='admin'&&accessRole!=='personnel_officer'){alert('🔴 ไม่มีสิทธิ์จัดการกำลังพล');return}
  $('personnelId').value=id;$('personnelModalTitle').textContent=id?'✏️ แก้ไขข้อมูลกำลังพล':'👤 เพิ่มกำลังพล';
  $('personnelValidation').className='notice';$('personnelValidation').textContent=id?'การแก้ไขข้อมูลจะใช้รหัสกำลังพลเดิมและไม่สร้างรายการซ้ำ':'เพิ่มกำลังพลใหม่โดยไม่แตะข้อมูลกำลังพลเดิม';
- if(id){const p=personnelAll.find(x=>x.id===id);if(!p)return;$('personnelName').value=p.full_name||'';$('personnelNo').value=p.personnel_no??'';$('personnelActive').value=String(!!p.active);$('personnelSection').value=p.personnel_section||'';$('personnelDutyCycle').value=p.duty_cycle||''}else{$('personnelName').value='';$('personnelNo').value='';$('personnelActive').value='true';$('personnelSection').value='';$('personnelDutyCycle').value=currentDutyCycle()}
+ if(id){const p=personnelAll.find(x=>x.id===id);if(!p)return;$('personnelName').value=p.full_name||'';$('personnelActive').value=String(!!p.active);$('personnelSection').value=p.personnel_section||'';$('personnelDutyCycle').value=p.duty_cycle||''}else{$('personnelName').value='';$('personnelActive').value='true';$('personnelSection').value='';$('personnelDutyCycle').value=currentDutyCycle()}
 $('personnelModal').classList.remove('hidden');
 }
 function editPersonnel(id){openPersonnelModal(id)}
 async function savePersonnel(e){
  e.preventDefault();
  if(accessRole!=='admin'&&accessRole!=='personnel_officer'){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 ไม่มีสิทธิ์จัดการกำลังพล';return}
- const id=$('personnelId').value,full_name=$('personnelName').value.trim(),rawNo=$('personnelNo').value.trim(),personnel_no=rawNo?Number(rawNo):null,active=$('personnelActive').value==='true',personnel_section=$('personnelSection').value||null,duty_cycle=$('personnelDutyCycle').value||null;
+ const id=$('personnelId').value,full_name=$('personnelName').value.trim(),active=$('personnelActive').value==='true',personnel_section=$('personnelSection').value||null,duty_cycle=$('personnelDutyCycle').value||null;
  if(!full_name){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 กรุณาระบุชื่อ-นามสกุล';return}
  if(!personnel_section){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 กรุณาระบุส่วน/ชุดกำลังพล';return}
- if(rawNo&&!Number.isInteger(personnel_no)){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 เลขกำลังพลต้องเป็นจำนวนเต็ม';return}
  if(personnelAll.find(p=>p.id!==id&&p.full_name.trim().toLowerCase()===full_name.toLowerCase())){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 มีชื่อกำลังพลนี้อยู่แล้ว ไม่สร้างข้อมูลซ้ำ';return}
- if(personnel_no!=null&&personnelAll.find(p=>p.id!==id&&p.personnel_no===personnel_no)){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 เลขกำลังพลนี้ถูกใช้งานแล้ว';return}
- const payload={full_name,personnel_no,active,personnel_section,duty_cycle};
+ const payload={full_name,active,personnel_section,duty_cycle};
  const r=id?await db.from('personnel').update(payload).eq('id',id):await db.from('personnel').insert(payload);
  if(r.error){$('personnelValidation').className='notice bad';$('personnelValidation').textContent='🔴 บันทึกไม่สำเร็จ: '+r.error.message;return}
  $('personnelModal').classList.add('hidden');await load();
@@ -2532,7 +2645,7 @@ async function deactivatePersonnel(id){
 async function activatePersonnel(id){if(accessRole!=='admin'&&accessRole!=='personnel_officer'){alert('🔴 ไม่มีสิทธิ์จัดการกำลังพล');return}const p=personnelAll.find(x=>x.id===id);if(!p)return;if(!confirm(`ยืนยันเปิดใช้งาน ${p.full_name}?`))return;const r=await db.from('personnel').update({active:true}).eq('id',id);if(r.error){alert('🔴 เปิดใช้งานไม่สำเร็จ: '+r.error.message);return}await load()}
 function renderPeople(){const el=$('peopleTable');if(!el)return;let term=($('peopleSearch')?.value||'').toLowerCase(),td=today();el.innerHTML=people.filter(p=>p.full_name.toLowerCase().includes(term)).map(p=>{let pp=planPeople.find(x=>x.personnel_id===p.id&&plansOn(td).some(y=>y.id===x.plan_id));let pl=pp?plans.find(x=>x.id===pp.plan_id):null;const isTrip=pl?.plan_type==='official_trip';return `<tr><td>${esc(p.full_name)}</td><td>${pl?(isTrip?'<span class="pill warn">ไปราชการ</span>':'<span class="pill ok">อยู่โครงการ</span>'):'<span class="pill none">ว่าง</span>'}</td><td>${pl?(isTrip?'—':esc(pname(pl.project_id))):'—'}</td><td>${pl?(pl.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':esc(vname(pl.vehicle_id))):'—'}</td><td>${allowances.find(a=>a.personnel_id===p.id&&a.transaction_date===td)?.eligible?'มีสิทธิ':'คำนวณจากแผน'}</td></tr>`}).join('')}
 function renderVehicles(){let td=today(),ps=plansOn(td);$('vehicleTable').innerHTML=vehicles.map(v=>{let p=ps.find(x=>x.vehicle_id===v.id);const trip=p?.plan_type==='official_trip';return `<tr><td>${esc(v.vehicle_type)}</td><td>${esc(v.registration)}</td><td>${p?'<span class="pill ok">ออกภารกิจ</span>':'<span class="pill none">ว่าง</span>'}</td><td>${p?(trip?'🧑‍💼 ไปราชการ':esc(pname(p.project_id))):'—'}</td><td>${p?(p.budget_type==='project'?'งบโครงการ':'งบทรงชีพ'):'—'}</td><td>${trip?'<span class="pill bad">🔴 งบทรงชีพห้ามใช้</span>':p?(p.budget_type==='project'?'<span class="pill blue">🔵 งบโครงการ</span>':'<span class="pill ok">🟢 งบทรงชีพ</span>'):'<span class="pill none">⚪ ไม่มีแผน</span>'}</td></tr>`}).join('')}
-function renderProjects(){$('projectTable').innerHTML=projects.map(p=>{let n=plans.filter(x=>x.project_id===p.id).length;return `<tr><td>${esc(p.project_code)}</td><td>${esc(p.project_name)}</td><td>${n?'<span class="pill ok">มีแผน</span>':'<span class="pill none">ยังไม่มีแผน</span>'}</td><td>${n}</td></tr>`}).join('')}
+function renderProjects(){$('projectTable').innerHTML=projects.map(p=>{let n=plans.filter(x=>x.plan_type!=='official_trip'&&x.project_id!=null&&String(x.project_id)===String(p.id)).length;return `<tr><td>${esc(p.project_code)}</td><td>${esc(p.project_name)}</td><td>${n?'<span class="pill ok">มีแผน</span>':'<span class="pill none">ยังไม่มีแผน</span>'}</td><td>${n}</td></tr>`}).join('')}
 function renderCalendar(){let y=cursor.getFullYear(),m=cursor.getMonth(),f=new Date(y,m,1),l=new Date(y,m+1,0);$('month').textContent=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'}).format(f);let h=['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<div class="dow">${x}</div>`).join(''),start=(f.getDay()+6)%7;for(let i=0;i<start;i++)h+='<div></div>';for(let d=1;d<=l.getDate();d++){let k=localDate(y,m,d);h+=`<div class="day" data-date="${k}"><b>${d}</b>${plansOn(k).map(p=>`<div class="event">${p.plan_type==='official_trip'?'🧑‍💼 ไปราชการ':'🎯 '+esc(pname(p.project_id))}<br>👥 ${peopleNames(p.id)}<br>${p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':'🚙 '+esc(vname(p.vehicle_id))}</div>`).join('')}</div>`}$('cal').innerHTML=h;document.querySelectorAll('.day[data-date]').forEach(x=>x.onclick=()=>openPlan(x.dataset.date))}
 function fillForm(){
  const planProjectRows=(accessRole==='project_officer'||accessRole==='personnel_officer')
@@ -2555,13 +2668,13 @@ function updatePlanTransport(){togglePlanType();}
 function openPlan(d,id=''){
  $('planId').value=id;$('planDate').value=d;$('planEndDate').value=d;$('planType').value='project';$('planTransport').value='unit_vehicle';
  const day=plansOn(d);$('dayPlans').innerHTML=day.length?'<b>แผนที่ครอบคลุมวันที่ '+esc(d)+'</b>'+day.map(p=>`<div class="statline"><span>${p.plan_type==='official_trip'?'🧑‍💼 ไปราชการ':'🎯 '+esc(pname(p.project_id))}<br>👥 <b>กำลังพล:</b> ${peopleNames(p.id)}<br>${p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':'🚙 '+esc(vname(p.vehicle_id))}<br>📅 ${esc(planStart(p))} ถึง ${esc(planEnd(p))}<br>💰 ${p.budget_type==='project'?'งบโครงการ':'งบทรงชีพ'}</span><span>${canManagePlan(p)?`<button type="button" class="secondary" onclick="openPlan('${esc(d)}','${p.id}')">แก้ไข</button> <button type="button" class="dangerbtn" onclick="deletePlan('${p.id}')">ลบ</button>`:'<span class="pill none">ดูอย่างเดียว</span>'}</span></div>`).join(''):'ยังไม่มีแผนในวันที่เลือก';
- if(id){const p=plans.find(x=>x.id===id);if(p){$('planType').value=p.plan_type||meta.plan_type||'project';$('planDate').value=planStart(p);$('planEndDate').value=planEnd(p);$('planProject').value=p.project_id||'';$('planVehicle').value=p.vehicle_id||'';$('planTransport').value=p.transport_type||meta.transport_type||'unit_vehicle';$('planBudget').value=p.budget_type||'sustainment';$('planDetail').value=cleanDetail(p.mission_detail);const cp=projects.find(x=>x.id===p.project_id);$('customProjectName').value=cp?.is_custom&&cp.project_name!=='ระบุเพิ่มเติม'?cp.project_name:'';const links=planPeople.filter(x=>x.plan_id===id);document.querySelectorAll('#personChecks input').forEach(c=>c.checked=links.some(x=>x.personnel_id===c.value));const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=links.length===0;}}
+ if(id){const p=plans.find(x=>x.id===id);if(p){$('planType').value=p.plan_type||'project';$('planDate').value=planStart(p);$('planEndDate').value=planEnd(p);$('planProject').value=p.project_id||'';$('planVehicle').value=p.vehicle_id||'';$('planTransport').value=p.transport_type||'unit_vehicle';$('planBudget').value=p.budget_type||'sustainment';$('planDetail').value=cleanDetail(p.mission_detail);const cp=projects.find(x=>x.id===p.project_id);$('customProjectName').value=cp?.is_custom&&cp.project_name!=='ระบุเพิ่มเติม'?cp.project_name:'';const links=planPeople.filter(x=>x.plan_id===id);document.querySelectorAll('#personChecks input').forEach(c=>c.checked=links.some(x=>x.personnel_id===c.value));const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=links.length===0;}}
  else{document.querySelectorAll('#personChecks input').forEach(c=>c.checked=false);const planProjectRows=(accessRole==='project_officer'||accessRole==='personnel_officer')?projects.filter(p=>accessProjectIds.map(String).includes(String(p.id))):projects;if(planProjectRows[0])$('planProject').value=planProjectRows[0].id;if(vehicles[0])$('planVehicle').value=vehicles[0].id;$('customProjectName').value='';$('planDetail').value='';const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=false;}
  toggleCustomProject();togglePlanType();$('planValidation').className='notice';$('planValidation').textContent='ระบบจะตรวจ PERSON+ช่วงวันที่, VEHICLE+ช่วงวันที่ และกฎน้ำมันก่อน Submit';$('modal').classList.remove('hidden');
 }
 async function savePlan(e){
  e.preventDefault();
- const id=$('planId').value,plan_type=$('planType').value,start=$('planDate').value,endDate=$('planEndDate').value,project_id=$('planProject').value||null,transport_type=$('planTransport').value,vehicle_id=transport_type==='private_vehicle'?null:($('planVehicle').value||null),budget_type=$('planBudget').value,mission_detail=$('planDetail').value.trim(),selected=[...document.querySelectorAll('#personChecks input:checked')].map(x=>x.value),noAllowancePersonnel=!!$('noAllowancePersonnel')?.checked,project=projects.find(x=>x.id===project_id);
+ const id=$('planId').value,plan_type=$('planType').value,start=$('planDate').value,endDate=$('planEndDate').value,existingPlan=id?plans.find(x=>x.id===id):null,project_id=plan_type==='official_trip'?null:($('planProject').value||null),transport_type=$('planTransport').value,vehicle_id=transport_type==='private_vehicle'?null:($('planVehicle').value||null),budget_type=$('planBudget').value,mission_detail=$('planDetail').value.trim(),selected=[...document.querySelectorAll('#personChecks input:checked')].map(x=>x.value),noAllowancePersonnel=!!$('noAllowancePersonnel')?.checked,project=projects.find(x=>x.id===project_id);
  if(id){const target=plans.find(x=>x.id===id);if(!target||!canManagePlan(target)){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่มีสิทธิแก้ไขแผนนี้ — แก้ไขได้เฉพาะรายการที่บัญชีนี้บันทึกเอง';return}}
  if(!id&&!['admin','personnel_officer','project_officer','personnel'].includes(accessRole)){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บัญชีนี้ไม่มีสิทธิ์ลงแผน';return}
  if(!id&&(accessRole==='project_officer'||accessRole==='personnel_officer')&&plan_type==='project'&&!accessProjectIds.map(String).includes(String(project_id))){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่มีสิทธิ์ลงข้อมูลในโครงการนี้ — บัญชีเจ้าหน้าที่ลงได้เฉพาะโครงการที่ได้รับมอบหมาย';return}
@@ -2573,10 +2686,18 @@ async function savePlan(e){
  if(noAllowancePersonnel&&selected.length){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 หากเลือก “ไม่ใช้กำลังพลเบิกเบี้ยเลี้ยง” ต้องไม่เลือกกำลังพล';return}
  if(!noAllowancePersonnel&&!selected.length){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ต้องเลือกกำลังพลอย่างน้อย 1 คน หรือเลือก “ไม่ใช้กำลังพลเบิกเบี้ยเลี้ยง”';return}
  if(vehicle_id&&overlappingPlansForVehicle(vehicle_id,start,endDate,id).length){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 รถคันนี้ถูกใช้ในภารกิจที่ช่วงวันที่ทับซ้อนกัน';return}
+ // Verify actual fuel rows from Supabase before writing a project plan. Fail closed if the fuel query fails.
+ if(vehicle_id&&plan_type==='project'){
+   const fuelCheck=await db.from('fuel_refills').select('id,transaction_date,vehicle_id,usage_type,voucher_no').eq('vehicle_id',vehicle_id).eq('usage_type','daily').gte('transaction_date',start).lte('transaction_date',endDate);
+   if(fuelCheck.error){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ตรวจสอบรายการน้ำมันจาก Supabase ไม่สำเร็จ จึงยังบันทึกแผนโครงการไม่ได้: '+fuelCheck.error.message;return}
+   const conflictingFuel=fuelCheck.data||[];
+   if(conflictingFuel.length){const dates=[...new Set(conflictingFuel.map(x=>x.transaction_date))].sort().join(', ');const vouchers=conflictingFuel.map(x=>x.voucher_no).filter(Boolean).join(', ');$('planValidation').className='notice bad';$('planValidation').textContent=`🔴 บันทึกแผนโครงการไม่ได้: รถคันนี้มีรายการเติมน้ำมันประจำวันในช่วงวันที่ ${dates}${vouchers?' (ใบสำคัญ '+vouchers+')':''}`;return}
+ }
  for(const pid of selected){if(overlappingPlansForPerson(pid,start,endDate,id).length){const person=people.find(p=>p.id===pid);$('planValidation').className='notice bad';$('planValidation').textContent=`🔴 ${person?person.full_name:'กำลังพล'} ถูกใช้ในภารกิจที่ช่วงวันที่ทับซ้อนกัน`;return}}
  if(project?.is_custom){const customName=$('customProjectName').value.trim();const ucp=await db.from('projects').update({project_name:customName}).eq('id',project_id);if(ucp.error){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บันทึกชื่อโครงการเพิ่มเติมไม่สำเร็จ: '+ucp.error.message;return}project.project_name=customName;}
  const storedDetail=mission_detail;
- const payload={plan_date:start,project_id,vehicle_id,budget_type,mission_detail:storedDetail,status:'planned',start_date:start,end_date:endDate,plan_type,transport_type,created_by:authUser.id};
+ // Keep the original creator when an existing plan is edited; set created_by only for new rows.
+ const payload={plan_date:start,project_id,vehicle_id,budget_type,mission_detail:storedDetail,status:'planned',start_date:start,end_date:endDate,plan_type,transport_type};
  if(!authUser?.id){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่พบบัญชีผู้ใช้งานจาก Supabase Auth — ไม่สามารถบันทึกแผนได้';return}
  if(!id&&accessRole==='personnel_officer'&&plan_type==='official_trip'){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บัญชีเจ้าหน้าที่กำลังพลไม่สามารถสร้างรายการไปราชการที่ไม่มีโครงการตามสิทธิ์ปัจจุบัน';return}
  if(id){
@@ -2585,7 +2706,7 @@ async function savePlan(e){
    const d=await db.from('plan_personnel').delete().eq('plan_id',id);if(d.error){await db.from('plans').update(old).eq('id',id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+d.error.message;return}
    const ins=await db.from('plan_personnel').insert(selected.map(personnel_id=>({plan_id:id,personnel_id})));if(ins.error){await db.from('plan_personnel').delete().eq('plan_id',id);await db.from('plan_personnel').insert(oldLinks.map(x=>({plan_id:id,personnel_id:x.personnel_id})));await db.from('plans').update(old).eq('id',id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บันทึกกำลังพลไม่สำเร็จ คืนค่าเดิมแล้ว: '+ins.error.message;return}
  }else{
-   const r=await db.from('plans').insert(payload).select().single();if(r.error){$('planValidation').className='notice bad';$('planValidation').textContent=r.error.code==='42501'?'🔴 บัญชีนี้ไม่มีสิทธิ์บันทึกแผนในโครงการที่เลือกตามสิทธิ์ของ Supabase RLS':'🔴 '+r.error.message;return}
+   const r=await db.from('plans').insert({...payload,created_by:authUser.id}).select().single();if(r.error){$('planValidation').className='notice bad';$('planValidation').textContent=r.error.code==='42501'?'🔴 บัญชีนี้ไม่มีสิทธิ์บันทึกแผนในโครงการที่เลือกตามสิทธิ์ของ Supabase RLS':'🔴 '+r.error.message;return}
    const ins=await db.from('plan_personnel').insert(selected.map(personnel_id=>({plan_id:r.data.id,personnel_id})));if(ins.error){await db.from('plans').delete().eq('id',r.data.id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+ins.error.message;return}
  }
  $('modal').classList.add('hidden');await load();
@@ -2594,12 +2715,30 @@ async function deletePlan(id){
  const target=plans.find(x=>x.id===id);
  if(!target||!canManagePlan(target)){alert('🔴 ไม่มีสิทธิลบแผนนี้ — ลบได้เฉพาะรายการที่บัญชีนี้บันทึกเอง');return}
  if(!confirm('ยืนยันลบแผนนี้?'))return;
- if(target&&target.vehicle_id&&fuels.some(x=>x.vehicle_id===target.vehicle_id&&x.transaction_date>=planStart(target)&&x.transaction_date<=planEnd(target))){
-   alert('🔴 ไม่สามารถลบแผนนี้ได้: รถในช่วงภารกิจมีรายการน้ำมันแล้ว');
-   return;
+ if(target.vehicle_id){
+   const start=planStart(target),endDate=planEnd(target);
+   if(!start||!endDate||endDate<start){alert('🔴 ไม่สามารถตรวจสอบช่วงวันที่ของแผนได้ จึงยกเลิกการลบเพื่อความปลอดภัย');return}
+   // Always query Supabase directly; do not trust a possibly stale or empty client cache.
+   const fuelCheck=await db.from('fuel_refills').select('id,transaction_date,vehicle_id,usage_type,voucher_no').eq('vehicle_id',target.vehicle_id).gte('transaction_date',start).lte('transaction_date',endDate);
+   if(fuelCheck.error){alert('🔴 ตรวจสอบรายการน้ำมันจาก Supabase ไม่สำเร็จ จึงยังลบแผนไม่ได้: '+fuelCheck.error.message);return}
+   const relatedFuel=fuelCheck.data||[];
+   if(relatedFuel.length){
+     const dates=[...new Set(relatedFuel.map(x=>x.transaction_date).filter(Boolean))].sort().map(thaiDate).join(', ');
+     const vouchers=relatedFuel.map(x=>x.voucher_no).filter(Boolean).join(', ');
+     const vehicleLabel=vname(target.vehicle_id);
+     alert('🔴 ไม่สามารถลบแผนนี้ได้: พบรายการน้ำมันที่เกี่ยวข้องจริง\nรถ: '+vehicleLabel+'\nวันที่เติม: '+(dates||'ไม่ระบุ')+(vouchers?'\nเลขที่ใบสำคัญ: '+vouchers:''));
+     return;
+   }
  }
- const r=await db.from('plans').delete().eq('id',id);
- if(r.error){alert('ลบแผนไม่สำเร็จ: '+r.error.message);return}
+ // Request the deleted row back so a zero-row DELETE (often caused by RLS/policy) is not treated as success.
+ const r=await db.from('plans').delete().eq('id',id).select('id');
+ if(r.error){alert('🔴 ลบแผนใน Supabase ไม่สำเร็จ: '+r.error.message+'\nข้อมูลบนหน้าเว็บจะไม่ถูกปิด/รีเฟรชเหมือนลบสำเร็จ');return}
+ if(!Array.isArray(r.data)||r.data.length===0){
+   const verify=await db.from('plans').select('id').eq('id',id).maybeSingle();
+   if(verify.error){alert('🔴 Supabase ไม่ยืนยันผลการลบได้: '+verify.error.message+'\nอาจเกิดจากสิทธิ์ SELECT/DELETE หรือ RLS กรุณาตรวจสอบ Policies ของตาราง plans');return}
+   if(verify.data){alert('🔴 Supabase ไม่ได้ลบแผนนี้ (ยังพบ id เดิมในตาราง plans)\nกรุณาตรวจสอบสิทธิ์ DELETE และ RLS Policy ของตาราง plans');return}
+   alert('🔴 คำสั่งลบไม่คืนแถวที่ถูกลบ และตรวจสอบไม่พบแถวนี้ภายใต้สิทธิ์ปัจจุบัน จึงยังยืนยันไม่ได้ว่าลบจากฐานข้อมูลแล้วหรือถูก RLS ซ่อนข้อมูล\nหน้าเว็บจะไม่แสดงผลว่าลบสำเร็จ');return;
+ }
  $('modal').classList.add('hidden');await load();
 }
 /* Fuel control 2570 — single source of client-side fuel business logic. */
@@ -2668,8 +2807,8 @@ function renderOrderEvidence(){
   const box=$('orderPeopleResult'); if(!box)return;
   const term=($('orderPeopleSearch')?.value||'').trim().toLowerCase();
   const duty=$('orderDutyFilter')?.value||'all';
-  const rows=personnelAll.filter(p=>{const name=String(p.full_name||'').toLowerCase();const no=String(p.personnel_no??'');return (!term||name.includes(term)||no.includes(term))&&(duty==='all'||p.duty_cycle===duty);});
-  box.innerHTML=rows.length?`<div class="table-wrap"><table class="table"><thead><tr><th>ชื่อ</th><th>เลขกำลังพล</th><th>รอบปฏิบัติหน้าที่</th><th>สถานะ</th><th>ตรวจสอบ</th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.full_name)}</b></td><td>${p.personnel_no??'—'}</td><td>${p.duty_cycle==='apr_sep'?'1 เม.ย. – 30 ก.ย.':p.duty_cycle==='oct_mar'?'1 ต.ค. – 31 มี.ค.':'ยังไม่ระบุ'}</td><td>${p.active?'<span class="pill ok">ปฏิบัติงาน</span>':'<span class="pill none">พ้นหน้าที่</span>'}</td><td><span class="pill none">เปิดคำสั่งแล้วตรวจชื่อ</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ไม่พบกำลังพลตามเงื่อนไขค้นหา</div>';
+  const rows=personnelAll.filter(p=>{const name=String(p.full_name||'').toLowerCase();return (!term||name.includes(term))&&(duty==='all'||p.duty_cycle===duty);});
+  box.innerHTML=rows.length?`<div class="table-wrap"><table class="table"><thead><tr><th>ชื่อ</th><th>รอบปฏิบัติหน้าที่</th><th>สถานะ</th><th>ตรวจสอบ</th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.full_name)}</b></td><td>${p.duty_cycle==='apr_sep'?'1 เม.ย. – 30 ก.ย.':p.duty_cycle==='oct_mar'?'1 ต.ค. – 31 มี.ค.':'ยังไม่ระบุ'}</td><td>${p.active?'<span class="pill ok">ปฏิบัติงาน</span>':'<span class="pill none">พ้นหน้าที่</span>'}</td><td><span class="pill none">เปิดคำสั่งแล้วตรวจชื่อ</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ไม่พบกำลังพลตามเงื่อนไขค้นหา</div>';
 }
 async function uploadOrderEvidence(){
  const out=$('orderUploadResult'),file=$('orderFile')?.files?.[0],no=$('orderNo')?.value.trim(),dt=$('orderDate')?.value||'',duty=$('orderDuty')?.value||'';
@@ -2794,14 +2933,14 @@ function renderReport(){
       const title=detail?`${detail}${range?' • '+range:''}`:'มีสิทธิค่าเลี้ยงดู';
       return `<td class="report-day ${missions.length?'report-busy':'report-eligible'}" title="${esc(title)}" aria-label="${esc(title)}">${missions.length?'🔴':'🟢'}</td>`;
     }).join('');
-    return `<tr><td class="report-index">${index+1}</td><th class="report-person-sticky"><b>${esc(person.full_name)}</b><small>${person.personnel_no!=null?'เลขกำลังพล '+esc(person.personnel_no):'ไม่ระบุเลขกำลังพล'}</small></th><td class="report-section-cell">${esc(person.personnel_section||'ยังไม่ระบุ')}</td>${cells}<td class="report-total report-total-green">${eligible}</td><td class="report-total report-total-red">${busy}</td></tr>`;
+    return `<tr><td class="report-index">${index+1}</td><th class="report-person-sticky"><b>${esc(person.full_name)}</b><small>${esc(person.personnel_section||'')}</small></th><td class="report-section-cell">${esc(person.personnel_section||'ยังไม่ระบุ')}</td>${cells}<td class="report-total report-total-green">${eligible}</td><td class="report-total report-total-red">${busy}</td></tr>`;
   }).join('');
   const monthLabel=reportThaiMonth(monthValue);
   $('report').innerHTML=`<div class="report-meta"><div><h2>รายงานกำลังพลประจำเดือน ${esc(monthLabel)}</h2><div class="subtle">รอบปฏิบัติหน้าที่: ${cycle==='apr_sep'?'1 เม.ย. – 30 ก.ย.':'1 ต.ค. – 31 มี.ค.'} • ข้อมูลจาก Supabase จริง</div></div><div class="report-legend"><span class="report-legend-green">🟢 มีสิทธิค่าเลี้ยงดู</span><span class="report-legend-red">🔴 ไปราชการ / ออกภารกิจโครงการ</span></div></div>
   <div class="notice report-note">แสดงเฉพาะกำลังพล Active ในส่วน กอ.รมน.จังหวัด ม.ห. จาก Supabase ${reportPeople.length} อัตรา × ${dates.length} วันในมุมมองเดียว • รอบปฏิบัติหน้าที่ของเดือนที่เลือก: ${cycle==='apr_sep'?'1 เม.ย. – 30 ก.ย.':'1 ต.ค. – 31 มี.ค.'} • รายงานนี้ไม่รวมชุดครูฝึก อพป. และกำลังพลชุดขุนด่าน แม้ยังมีข้อมูลอยู่ในระบบ • แตะ/ชี้ช่องสีแดงเพื่อดูรายละเอียดภารกิจ</div>
   <div class="report-table-wrap"><table class="report-table"><thead><tr><th class="report-index">#</th><th class="report-person-sticky report-person-head">กำลังพล</th><th class="report-section-head">ส่วน/ชุด</th>${dates.map((d,i)=>{const day=d.slice(-2);const wd=new Intl.DateTimeFormat('th-TH',{weekday:'short'}).format(new Date(d+'T00:00:00'));return `<th class="report-date-head"><span>${Number(day)}</span><small>${esc(wd)}</small></th>`}).join('')}<th class="report-total-head">🟢<small>มีสิทธิ</small></th><th class="report-total-head">🔴<small>ภารกิจ</small></th></tr></thead><tbody>${rows||'<tr><td colspan="'+(dates.length+5)+'" class="empty">ไม่พบกำลังพลที่ปฏิบัติงานในรอบของเดือนที่เลือก</td></tr>'}</tbody></table></div>`;
 }
-$('prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar()};$('addPlan').onclick=()=>openPlan(today());$('closeModal').onclick=()=>$('modal').classList.add('hidden');$('planForm').onsubmit=savePlan;$('peopleSearch').oninput=()=>{renderPeople();renderPersonnelAdmin()};$('peopleStatusFilter').onchange=renderPersonnelAdmin;$('peopleSectionFilter').onchange=renderPersonnelAdmin;$('addPersonnel').onclick=()=>{if(accessRole!=='admin'&&accessRole!=='personnel_officer'){alert('🔴 ไม่มีสิทธิ์จัดการกำลังพล');return}openPersonnelModal()};$('closePersonnelModal').onclick=()=>$('personnelModal').classList.add('hidden');$('personnelForm').onsubmit=savePersonnel;$('planProject').onchange=()=>{$('customProjectName').value='';toggleCustomProject()};$('planType').onchange=togglePlanType;$('planTransport').onchange=updatePlanTransport;document.addEventListener('change',e=>{if(e.target?.id==='noAllowancePersonnel'){const checked=e.target.checked;document.querySelectorAll('#personChecks input').forEach(c=>{c.checked=false;c.disabled=checked});if($('planValidation')){$('planValidation').className='notice';$('planValidation').textContent=checked?'โหมดโครงการใช้เฉพาะพาหนะ — ไม่ผูกกำลังพลและไม่กระทบสิทธิ์ค่าเลี้ยงดู':'ระบบจะตรวจ PERSON+ช่วงวันที่, VEHICLE+ช่วงวันที่ และกฎน้ำมันก่อน Submit';}}else if(e.target?.closest('#personChecks input')){const noAllowance=$('noAllowancePersonnel');if(e.target.checked&&noAllowance){noAllowance.checked=false;document.querySelectorAll('#personChecks input').forEach(c=>c.disabled=false);}}});
+$('prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar()};$('addPlan').onclick=()=>openPlan(today());$('closeModal').onclick=()=>$('modal').classList.add('hidden');$('planForm').onsubmit=savePlan;$('peopleSearch').oninput=()=>{renderPeople();renderPersonnelAdmin()};$('peopleStatusFilter').onchange=renderPersonnelAdmin;$('peopleSectionFilter').onchange=renderPersonnelAdmin;$('addPersonnel').onclick=()=>{if(accessRole!=='admin'&&accessRole!=='personnel_officer'){alert('🔴 ไม่มีสิทธิ์จัดการกำลังพล');return}openPersonnelModal()};$('closePersonnelModal').onclick=()=>$('personnelModal').classList.add('hidden');$('personnelForm').onsubmit=savePersonnel;$('addDutyHistory').onclick=()=>openDutyHistoryModal();$('closeDutyHistoryModal').onclick=()=>$('dutyHistoryModal').classList.add('hidden');$('dutyHistoryForm').onsubmit=saveDutyHistory;$('dutyHistorySearch').oninput=renderDutyHistory;$('dutyHistoryFiscalYear').onchange=renderDutyHistory;$('planProject').onchange=()=>{$('customProjectName').value='';toggleCustomProject()};$('planType').onchange=togglePlanType;$('planTransport').onchange=updatePlanTransport;document.addEventListener('change',e=>{if(e.target?.id==='noAllowancePersonnel'){const checked=e.target.checked;document.querySelectorAll('#personChecks input').forEach(c=>{c.checked=false;c.disabled=checked});if($('planValidation')){$('planValidation').className='notice';$('planValidation').textContent=checked?'โหมดโครงการใช้เฉพาะพาหนะ — ไม่ผูกกำลังพลและไม่กระทบสิทธิ์ค่าเลี้ยงดู':'ระบบจะตรวจ PERSON+ช่วงวันที่, VEHICLE+ช่วงวันที่ และกฎน้ำมันก่อน Submit';}}else if(e.target?.closest('#personChecks input')){const noAllowance=$('noAllowancePersonnel');if(e.target.checked&&noAllowance){noAllowance.checked=false;document.querySelectorAll('#personChecks input').forEach(c=>c.disabled=false);}}});
 document.querySelectorAll('[data-settings-modal]').forEach(b=>b.addEventListener('click',()=>openSettingsModal(b.dataset.settingsModal)));document.querySelectorAll('[data-settings-close]').forEach(b=>b.addEventListener('click',closeSettingsModals));document.querySelectorAll('[data-settings-goto]').forEach(b=>b.addEventListener('click',()=>settingsGoToPage(b.dataset.settingsGoto)));document.querySelectorAll('.settings-modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeSettingsModals()}));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettingsModals()});$('orderPeopleSearch').oninput=renderOrderEvidence;$('orderDutyFilter').onchange=renderOrderEvidence;$('orderRefresh').onclick=()=>{renderOrderEvidence();listOrderDocuments()};$('orderUpload').onclick=uploadOrderEvidence;$('orderDate').value=today();$('fuelDate').value=today();$('allowDate').value=today();$('reportMonth').value=today().slice(0,7);$('dailyDate').value=today();$('fuelDate').onchange=renderFuel;$('fuelVehicle').onchange=renderFuel;$('fuelAdd').onclick=addFuel;$('allowDate').onchange=renderAllowance;$('refreshReport').onclick=renderReport;$('reportMonth').onchange=renderReport;$('printReport').onclick=()=>window.print();$('dailyDate').onchange=renderDailyStatus;$('dailyPrev').onclick=()=>{const d=new Date(($('dailyDate').value||today())+'T00:00:00');d.setDate(d.getDate()-1);$('dailyDate').value=localDate(d.getFullYear(),d.getMonth(),d.getDate());renderDailyStatus()};$('dailyNext').onclick=()=>{const d=new Date(($('dailyDate').value||today())+'T00:00:00');d.setDate(d.getDate()+1);$('dailyDate').value=localDate(d.getFullYear(),d.getMonth(),d.getDate());renderDailyStatus()};$('dailyToday').onclick=()=>{$('dailyDate').value=today();renderDailyStatus()};
 $('settingsUserAdd').onclick=()=>{resetSettingsUserForm();populateSettingsUserProjects();$('settingsUserForm').classList.remove('hidden');$('settingsUserPassword').required=true;$('settingsUserForm').scrollIntoView({behavior:'smooth',block:'nearest'});};$('settingsUserCancel').onclick=()=>{$('settingsUserForm').classList.add('hidden');resetSettingsUserForm()};$('settingsUserRefresh').onclick=loadSettingsUsers;$('settingsUserForm').addEventListener('submit',saveSettingsUser);
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('loginMsg');msg.textContent='กำลังเข้าสู่ระบบ…';const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){msg.textContent='🔴 เข้าสู่ระบบไม่สำเร็จ: '+error.message;return}authSession=data.session;authUser=data.user;try{await loadRoleMapping();}catch(err){msg.textContent='🔴 ตรวจสอบสิทธิ์ไม่สำเร็จ: '+err.message;await db.auth.signOut();return}updateAuthUI();applySettingsRoleGuard();$('loginGate').classList.add('hidden');await load()});
