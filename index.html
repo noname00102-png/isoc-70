@@ -2745,7 +2745,7 @@ async function deletePlan(id){
 const money=n=>new Intl.NumberFormat('th-TH',{style:'currency',currency:'THB',minimumFractionDigits:2}).format(Number(n||0));
 const liters=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function fuelBudget(kind){return fuelBudgets.find(x=>x.fiscal_year===2570&&x.usage_type===kind)||null}
-function isFuelFY2570Date(date){return /^2026-10-\d{2}$/.test(String(date||''))||/^2027-(0[1-9]|[0-9]|1[0-2])-\d{2}$/.test(String(date||''))}
+function isFuelFY2570Date(date){const value=String(date||'');return /^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='2026-10-01'&&value<='2027-09-30'}
 function fuelUsed(kind){return fuels.filter(x=>isFuelFY2570Date(x.transaction_date)&&x.usage_type===kind).reduce((sum,x)=>sum+Number(x.amount||0),0)}
 function fuelSummary(kind){const a=fuelBudget(kind),allocated=Number(a?.allocated_amount||0),used=fuelUsed(kind);return {allocated,used,remaining:allocated-used,configured:!!a}}
 function showFuelSummary(kind,p){const s=fuelSummary(kind);$(p+'Allocated').textContent=s.configured?money(s.allocated):'ยังไม่กำหนด';$(p+'Used').textContent=money(s.used);$(p+'Remaining').textContent=s.configured?money(s.remaining):'ยังไม่กำหนด'}
