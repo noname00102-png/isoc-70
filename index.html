@@ -3318,4 +3318,47 @@ document.addEventListener('DOMContentLoaded', () => {
   function init(){const month=$('vehicleUsageMonth');if(!month)return;month.value=today().slice(0,7);$('vehicleUsageMonth').onchange=loadVehicleUsage;$('vehicleUsageSearch').oninput=renderRows;$('vehicleUsageAdd').onclick=()=>openForm();$('vehicleUsageClosePeriod').onclick=closePeriod;$('vehicleUsagePrint').onclick=printReport;$('vehicleUsageExcel').onclick=exportExcel;document.querySelector('.nav button[data-page="vehicleUsage"]')?.addEventListener('click',loadVehicleUsage);}
   document.addEventListener('DOMContentLoaded',init);
 })();
-</script>\n</body></html>
+</script>\n
+<style id="calendar-reset-modern-design">
+/* RESET DESIGN: calendar page only. Existing Supabase data and plan actions remain unchanged. */
+#calendar{--cal-ink:#14263d;--cal-muted:#687b91;--cal-line:#e2e8f0;--cal-navy:#102f50;--cal-blue:#2f6ea8;--cal-gold:#c59b52}
+#calendar .card{background:linear-gradient(180deg,#fff 0%,#fbfcfe 100%);border:1px solid #dfe6ee;border-radius:18px;padding:clamp(14px,2vw,24px);box-shadow:0 12px 34px rgba(22,44,70,.07)}
+#calendar .toolbar{display:grid;grid-template-columns:44px minmax(150px,1fr) 44px auto;gap:10px;align-items:center;margin-bottom:18px;padding:0 0 15px;border-bottom:1px solid var(--cal-line)}
+#calendar .toolbar #month{font-size:clamp(19px,2vw,25px);font-weight:800;color:var(--cal-ink);letter-spacing:-.02em;text-align:center}
+#calendar .toolbar button{min-height:42px;border-radius:11px;box-shadow:none}
+#calendar .toolbar #prev,#calendar .toolbar #next{background:#f0f5fa;color:var(--cal-navy);border:1px solid #d8e2ed;font-size:20px}
+#calendar .toolbar #addPlan{margin-left:0!important;padding:0 18px;background:linear-gradient(135deg,#173e63,#245b87);border:1px solid #173e63;color:#fff;font-weight:700;box-shadow:0 5px 14px rgba(23,62,99,.16)}
+#calendar .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;min-width:0}
+#calendar .calendar>.dow{display:block;text-align:center;padding:10px 4px;font-size:12px;font-weight:800;color:#65788e;background:#f3f6fa;border-radius:9px}
+#calendar .calendar>.day{min-width:0;min-height:clamp(108px,10vw,142px);padding:9px;border:1px solid #e1e8f0;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(21,44,72,.025);transition:border-color .15s,box-shadow .15s,transform .15s;cursor:pointer;overflow:hidden}
+#calendar .calendar>.day:hover{border-color:#9bb5cf;box-shadow:0 7px 18px rgba(21,54,87,.09);transform:translateY(-1px)}
+#calendar .calendar>.day>b{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:9px;background:#f1f5f9;color:#243b53;font-size:12px}
+#calendar .calendar>.day:has(.event){background:linear-gradient(180deg,#fff,#f9fbfd)}
+#calendar .calendar>.day .event{margin-top:7px;padding:6px 7px;border-radius:7px;background:#edf4fb;border-left:3px solid #4b83b5;color:#23496c;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+#calendar .calendar>.day .event:nth-of-type(2){background:#eef7f1;border-left-color:#4f9a70;color:#285a3c}
+#calendar .calendar>.day .event:nth-of-type(3){background:#fff7e9;border-left-color:#c99a43;color:#76551f}
+#calendar .calendar>.day .event:nth-of-type(4){background:#f4effa;border-left-color:#9270b4;color:#5d4479}
+#calendar .calendar>.day:focus-visible{outline:3px solid #8eb5d8;outline-offset:2px}
+@media(max-width:720px){
+ #calendar .card{padding:10px;border-radius:14px}
+ #calendar .toolbar{grid-template-columns:38px minmax(0,1fr) 38px;grid-template-areas:"prev month next" "add add add";gap:7px;padding-bottom:12px}
+ #calendar .toolbar #prev{grid-area:prev}#calendar .toolbar #next{grid-area:next}#calendar .toolbar #month{grid-area:month;font-size:17px}#calendar .toolbar #addPlan{grid-area:add;width:100%}
+ #calendar .calendar{gap:4px}
+ #calendar .calendar>.dow{font-size:10px;padding:8px 1px}
+ #calendar .calendar>.day{min-height:90px;padding:5px;border-radius:8px}
+ #calendar .calendar>.day>b{min-width:24px;height:24px;font-size:11px}
+ #calendar .calendar>.day .event{font-size:8px;line-height:1.35;padding:4px;margin-top:5px}
+}
+@media(max-width:390px){#calendar .calendar{gap:3px}#calendar .calendar>.day{min-height:78px;padding:3px}#calendar .calendar>.day .event{font-size:7px;padding:3px}}
+@media print{
+ body *{visibility:hidden!important}
+ #calendar,#calendar *{visibility:visible!important}
+ #calendar{position:absolute;inset:0;width:100%;background:#fff}
+ #calendar .card{box-shadow:none;border:0;padding:0}
+ #calendar .toolbar #prev,#calendar .toolbar #next,#calendar .toolbar #addPlan{display:none!important}
+ #calendar .toolbar{grid-template-columns:1fr;padding-bottom:10px}
+ #calendar .calendar>.day{min-height:94px;break-inside:avoid;box-shadow:none}
+}
+</style>
+
+</body></html>
