@@ -2471,7 +2471,7 @@ function renderDailyStatus(){
  $('dailyPlans').innerHTML=ps.length?ps.map(p=>{
    const trip=p.plan_type==='official_trip';
    const ppl=peopleOnPlan(p.id);
-   const vehicle=trip&&p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':(p.vehicle_id?'🚙 '+esc(vname(p.vehicle_id)):'🚙 ยังไม่มีรถ');
+   const vehicle=p.transport_type==='none'?'🚫 ไม่ใช้รถ':p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':(p.vehicle_id?'🚙 '+esc(vname(p.vehicle_id)):'🚙 ยังไม่มีรถ');
    const detail=cleanDetail(p.mission_detail);
    const peopleText=ppl.length?ppl.map(x=>esc(x.full_name)).join(' · '):'ยังไม่มีข้อมูลกำลังพล';
    return `<div class="daily-plan-compact">
