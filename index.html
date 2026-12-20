@@ -2434,7 +2434,7 @@ function render(){
  $('dashTodayTime').textContent=new Intl.DateTimeFormat('th-TH',{timeStyle:'short'}).format(new Date())+' น.';
 
  const missionRows=ps.map((p,i)=>{
-   const ppl=peopleOnPlan(p.id); const trip=p.plan_type==='official_trip'; const vehicle=p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':(p.vehicle_id?vname(p.vehicle_id):'—');
+   const ppl=peopleOnPlan(p.id); const trip=p.plan_type==='official_trip'; const vehicle=p.transport_type==='none'?'🚫 ไม่ใช้รถ':p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':(p.vehicle_id?vname(p.vehicle_id):'—');
    const budget=p.budget_type==='project'?'งบโครงการ':'งบทรงชีพ';
    const status=trip?'ไปราชการ':'ตามแผน';
    return `<tr><td>—</td><td><b>${trip?'🧑‍💼 ไปราชการ':esc(pname(p.project_id))}</b></td><td>—</td><td>${ppl.length||'—'}</td><td>${esc(vehicle)}</td><td>${budget}</td><td><span class="dash-status-pill ${trip?'warn':'ok'}">${status}</span></td></tr>`;
