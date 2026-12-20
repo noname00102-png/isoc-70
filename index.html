@@ -2331,7 +2331,7 @@ function plansOn(d){return plans.filter(p=>isDateInPlan(p,d))}
 function peopleOnPlan(id){return planPeople.filter(x=>x.plan_id===id).map(x=>personnelAll.find(p=>p.id===x.personnel_id)).filter(Boolean)}
 function peopleNames(id){const names=peopleOnPlan(id).map(p=>p.full_name);return names.length?names.map(esc).join('、'):'ไม่ใช้กำลังพล'}
 function planClaimsAllowance(p){return peopleOnPlan(p?.id||'').length>0&&!String(p?.mission_detail||'').startsWith('[[PLAN_ALLOWANCE:non_claim]]');}
-function planAllowanceLabel(p){return !peopleOnPlan(p?.id||'').length?'ไม่มีการใช้กำลังพล':planAllowanceLabel(p);}
+function planAllowanceLabel(p){return !peopleOnPlan(p?.id||'').length?'ไม่มีการใช้กำลังพล':planClaimsAllowance(p)?'เบิกเบี้ยเลี้ยง':'ไม่เบิกเบี้ยเลี้ยง';}
 function assignedPeople(d){return new Set(plansOn(d).filter(planClaimsAllowance).flatMap(p=>peopleOnPlan(p.id).map(x=>x.id)))}
 function overlappingPlansForVehicle(vehicleId,start,end,ignoreId=''){return plans.filter(p=>p.id!==ignoreId&&p.status==='planned'&&p.vehicle_id===vehicleId&&planStart(p)<=end&&start<=planEnd(p))}
 function overlappingPlansForPerson(personId,start,end,ignoreId=''){const ids=new Set(planPeople.filter(x=>x.personnel_id===personId).map(x=>x.plan_id));return plans.filter(p=>ids.has(p.id)&&p.id!==ignoreId&&p.status==='planned'&&planStart(p)<=end&&start<=planEnd(p))}
