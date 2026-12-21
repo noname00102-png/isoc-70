@@ -1791,6 +1791,62 @@ html,body{width:100%;min-width:0;max-width:100%;}
 <style id="vehicle-usage-ui">
 .vehicle-usage-page{display:grid;gap:16px}.vehicle-usage-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;background:linear-gradient(135deg,#fff 0%,#f7fbff 100%)}.vehicle-usage-hero h2{margin:0;font-size:25px}.vehicle-usage-form-badge{font-size:13px;padding:5px 9px;border:1px solid #c8d3df;border-radius:999px;color:#355b7d;background:#eef5fb;vertical-align:middle}.vehicle-usage-period-actions{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.vehicle-usage-month-field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#475467;min-width:190px}.vehicle-usage-month-field input{min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:11px;background:#fff}.vehicle-usage-actions{display:flex;gap:8px;flex-wrap:wrap}.vehicle-usage-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.vehicle-usage-section-head h3{margin:0 0 3px}.vehicle-usage-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.vehicle-usage-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:var(--shadow-sm)}.vehicle-usage-stat small{display:block;color:var(--muted)}.vehicle-usage-stat strong{display:block;font-size:25px;margin-top:2px}.vehicle-usage-table{min-width:1450px}.vehicle-usage-table th,.vehicle-usage-table td{vertical-align:middle}.vehicle-usage-history-card{margin-bottom:20px}.vehicle-usage-history-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.vehicle-usage-history-row:last-child{border-bottom:0}.vehicle-usage-history-actions{display:flex;gap:6px;flex-wrap:wrap}.vehicle-usage-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.vehicle-usage-form-grid .full{grid-column:1/-1}.vehicle-usage-readonly{background:#f1f5f9!important;color:#334155}.vehicle-usage-print-title{display:none}@media(max-width:900px){.vehicle-usage-hero,.vehicle-usage-section-head{flex-direction:column;align-items:stretch}.vehicle-usage-summary{grid-template-columns:1fr}.vehicle-usage-actions{width:100%}.vehicle-usage-actions button{flex:1}.vehicle-usage-form-grid{grid-template-columns:1fr}.vehicle-usage-form-grid .full{grid-column:auto}}@media print{body{background:#fff!important}.side,.top,#globalError,.vehicle-usage-hero,.vehicle-usage-summary,.vehicle-usage-toolbar,.vehicle-usage-actions,.vehicle-usage-history-card,.vehicle-usage-form-badge{display:none!important}.app,.main{display:block!important;margin:0!important;width:100%!important;padding:0!important}.page{display:none!important}.page#vehicleUsage{display:block!important}.vehicle-usage-print-title{display:block;text-align:center;margin-bottom:8mm}.vehicle-usage-print-title h1{margin:0;font-size:18px}.vehicle-usage-print-title p{margin:2px 0;font-size:11px}.vehicle-usage-table-wrap{overflow:visible!important;border:1px solid #999!important}.vehicle-usage-table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:6px!important}.vehicle-usage-table th,.vehicle-usage-table td{padding:2px!important;height:18px!important;border-color:#999!important;white-space:normal!important}.vehicle-usage-table th:nth-child(1),.vehicle-usage-table td:nth-child(1){width:3%}.vehicle-usage-table th:nth-child(2),.vehicle-usage-table td:nth-child(2){width:9%}.vehicle-usage-table th:nth-child(3),.vehicle-usage-table td:nth-child(3){width:9%}.vehicle-usage-table th:nth-child(4),.vehicle-usage-table td:nth-child(4){width:11%}.vehicle-usage-table th:nth-child(5),.vehicle-usage-table td:nth-child(5){width:9%}.vehicle-usage-table th:nth-child(6),.vehicle-usage-table td:nth-child(6){width:13%}.vehicle-usage-table th:nth-child(7),.vehicle-usage-table td:nth-child(7){width:7%}.vehicle-usage-table th:nth-child(8),.vehicle-usage-table td:nth-child(8){width:9%}.vehicle-usage-table th:nth-child(9),.vehicle-usage-table td:nth-child(9){width:7%}.vehicle-usage-table th:nth-child(10),.vehicle-usage-table td:nth-child(10){width:7%}.vehicle-usage-table th:nth-child(11),.vehicle-usage-table td:nth-child(11){width:8%}.vehicle-usage-table th:nth-child(12),.vehicle-usage-table td:nth-child(12){width:8%}.vehicle-usage-table th:nth-child(13),.vehicle-usage-table td:nth-child(13){display:none!important}.vehicle-usage-print-title+ .vehicle-usage-table-wrap{} }
 </style>
+
+<style id="isoc70-usability-refinement">
+/* Dashboard usability refinement: presentation only; preserve existing data flow. */
+:root{scroll-behavior:smooth}
+button,a,input,select,textarea{outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #60a5fa}
+.nav button{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.35}
+.dashboard-command-center{gap:14px}
+.dash-hero{padding:16px 18px;border-radius:18px;gap:14px}
+.dash-hero-title{font-size:clamp(18px,1.5vw,23px)}
+.dash-hero-sub{font-size:12px}
+.dash-kpis{gap:12px}
+.dash-kpi{min-height:136px;padding:15px;border-radius:16px;align-content:start}
+.dash-kpi-main small{font-size:12px}
+.dash-kpi-main strong{font-size:clamp(25px,2vw,32px);font-variant-numeric:tabular-nums}
+.dash-kpi-break{font-size:11px;gap:8px}
+.dash-kpi-break b{font-size:12px}
+.dash-main-grid,.dash-lower-grid,.dash-bottom-grid{gap:12px}
+.dash-panel,.dash-resource-panel{border-radius:16px;box-shadow:0 8px 24px rgba(15,35,60,.055)}
+.dash-panel-head{padding:13px 15px}
+.dash-panel-head h3{font-size:15px;line-height:1.45}
+.dash-link{font-size:11px}
+.dash-table{font-size:12px}
+.dash-table th,.dash-table td{padding:10px 9px}
+.dash-status-pill{font-size:10px;padding:5px 8px}
+.dash-area-content{padding:15px}
+.dash-vehicle-row{padding:10px 13px}
+.dash-vehicle-row b,.dash-free-person b{font-size:12px}
+.dash-vehicle-row small,.dash-free-person small{font-size:11px}
+.dash-free-list{padding:10px 13px}
+.dash-follow-item{font-size:12px;padding:10px 3px}
+.dash-resource-grid{gap:10px;padding:0 12px}
+.resource-item{padding:12px;border-radius:12px}
+.resource-item b{font-size:11px}
+.resource-item strong{font-size:17px}
+.resource-item small{font-size:10px}
+.dash-empty{font-size:12px}
+@media(max-width:1100px){
+ .side{position:sticky;top:0;z-index:15}
+ .nav{scrollbar-width:thin}
+ .nav button{flex:0 0 auto}
+}
+@media(max-width:720px){
+ .dashboard-command-center{gap:10px}
+ .dash-hero{gap:8px;padding:12px}
+ .dash-kpi{min-height:118px;padding:10px}
+ .dash-kpi-main small{font-size:10px}
+ .dash-kpi-break{font-size:9px}
+ .dash-panel-head{align-items:flex-start}
+ .dash-panel-head h3{font-size:13px}
+ .dash-resource-grid{grid-template-columns:1fr}
+ .dash-table-wrap{border-radius:0}
+ .dash-area-content{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div id="loginGate">
