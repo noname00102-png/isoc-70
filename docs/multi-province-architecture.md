@@ -9,6 +9,34 @@ Status: design / development branch only. No production database changes and no 
 - A new province starts as a join request and is unusable until central approval creates/activates its province record and initial province administrator.
 - Existing data is assigned to **มุกดาหาร (MDH)** automatically during the eventual approved migration. No existing row is to be deleted or rewritten except adding the tenant key and required relationship metadata.
 
+## Product and operating principles (confirmed)
+
+### Mukdahan is the system owner and master template
+- The existing Mukdahan calendar-management application is the single product baseline for all provinces. Preserve its workflows, screens, business rules, calculations, reports, and operational capabilities unless a separately reviewed change is approved.
+- This is one shared application and one common feature set, not separate provincial forks.
+- Enhancements to the common application must be regression-tested against Mukdahan and the other tenant contexts before release.
+
+### Each province owns and enters its own operational data
+- Mukdahan retains its existing records and remains the baseline tenant.
+- Yasothon (YST), Kalasin (KSN), and any future province start with their own empty operational data space and enter/import their own verified information.
+- Do not clone Mukdahan's personnel, vehicle registrations, budgets, projects, plans, calendar entries, fuel/allowance transactions, or other operational records into another province.
+- Province-owned setup data includes, at minimum: vehicle registry, budget/resource information, personnel/force strength, projects/plans, and calendar/operational records.
+- Reusable application structure (screens, workflows, validation rules, report formats, and centrally governed reference lists) may be shared. Clearly classify each reference list as global read-only or province-maintained before implementation.
+
+### Province onboarding is initiated only by Mukdahan
+- Only an authorized Mukdahan system-owner administrator may submit a request to register/add another province.
+- A prospective province cannot self-register, create its own tenant, or grant itself access.
+- The onboarding request records the target province, unique province code, submitting Mukdahan administrator, timestamp, and review/activation status.
+- The new province becomes usable only after the configured approval/activation checks are complete and its initial provincial administrator/memberships are provisioned.
+- After activation, the new province administrator may manage that province's users and its own data, but may not add another province.
+- Enforce this rule server-side (database authorization/RLS and trusted onboarding workflow), not merely by hiding a button in the UI. Record an audit trail for submission, approval, activation, suspension, and rejection.
+- Existing YST and KSN selections remain development/test tenant scenarios only; they are not authorization to create production tenants or accounts.
+
+### Province access and central visibility
+- Provincial users can read and manage only their own province's records, according to their assigned role.
+- Mukdahan's designated system-owner administrators can initiate province onboarding and manage shared system configuration. They do not automatically gain unrestricted access to every province's sensitive operational records unless separately granted an explicit cross-province role.
+- Cross-province overview/comparison is available only to explicitly authorized central/oversight roles, and must be read-only by default. Any cross-province write capability requires a separately defined permission and audit event.
+
 ## Database model
 - `provinces`: province identity, unique code, lifecycle status, approval metadata.
 - `central_admins`: central-level authorization, separate from provincial roles.
