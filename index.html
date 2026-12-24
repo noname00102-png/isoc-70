@@ -2376,7 +2376,7 @@ document.querySelectorAll('.nav button').forEach(button=>{
 })();
 
 const SUPABASE_URL='https://fbehuqojyebgaeoxubud.supabase.co';
-const SUPABASE_KEY='sb_publishable_91PHdBPTs1hI2cMzKkD8bg_q_PGjxsf';
+const SUPABASE_KEY='sb_publishable_G6QyDB6Ux0Rd9yzbuQCCoQ_mkyu7wuO';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let allowanceEligibilitySchemaReady=false;
 let people=[],personnelAll=[],dutyCycles=[],vehicles=[],projects=[],plans=[],planPeople=[],fuels=[],allowances=[],fuelBudgets=[],fuelBackendReady=false,cursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -2438,20 +2438,7 @@ function applyAccessFilter(){
 function applySettingsRoleGuard(){const btn=document.querySelector('.nav button[data-page="settings"]');const tile=$('settingsUserManagementTile');const allowed=accessRole==='admin';if(btn)btn.hidden=!allowed;if(tile)tile.hidden=!allowed;if(!allowed&&$('settingsUsersModal'))$('settingsUsersModal').classList.add('hidden');}
 function updateAuthUI(){const name=authUser?.user_metadata?.full_name||authUser?.email||'ผู้ใช้งาน';const labels={admin:'👑 ผู้ดูแลระบบ',personnel:'👤 กำลังพล',personnel_officer:'👥 เจ้าหน้าที่กำลังพล',project_officer:'🎯 เจ้าหน้าที่โครงการ',viewer:'👁️ ผู้ดูข้อมูล'};const el=$('authUserBadge');if(el)el.textContent=(labels[accessRole]||labels.viewer)+' · '+name}
 async function initAuth(){
- const {data,error}=await db.auth.getSession();
- if(error){
-  // A revoked/stale refresh token can remain in this browser's local storage.
-  // Clear only this browser's local session; do not revoke the account elsewhere.
-  const staleToken=/refresh.?token|session.*not found|invalid.*session/i.test(String(error.message||error.code||''));
-  if(staleToken){
-   await db.auth.signOut({scope:'local'}).catch(()=>{});
-   authSession=null;authUser=null;
-   $('loginMsg').textContent='เซสชันเดิมหมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่';
-   $('loginGate').classList.remove('hidden');
-   return false;
-  }
-  throw error;
- }
+ const {data,error}=await db.auth.getSession(); if(error)throw error;
  authSession=data.session; authUser=data.session?.user||null;
  if(!authUser){$('loginGate').classList.remove('hidden');return false}
  await loadRoleMapping();
