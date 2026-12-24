@@ -61,6 +61,10 @@ input,select,textarea{max-width:100%}
 #personChecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;min-width:0}
 #personChecks .person-group{min-width:0}
 #personChecks .person-group-title{min-width:0}
+#personChecks .person-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:8px;margin:5px 0}
+#personChecks .person-entry .check{border:0;padding:0;min-width:0}
+#personChecks .allowance-check{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;color:#166534}
+#personChecks .allowance-check input{width:16px;height:16px;margin:0}
 #personChecks .check{min-width:0;overflow-wrap:anywhere}
 .check{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 #personChecks .check{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;box-sizing:border-box;line-height:1.45;cursor:pointer;overflow-wrap:anywhere}
@@ -2374,6 +2378,7 @@ document.querySelectorAll('.nav button').forEach(button=>{
 const SUPABASE_URL='https://fbehuqojyebgaeoxubud.supabase.co';
 const SUPABASE_KEY='sb_publishable_G6QyDB6Ux0Rd9yzbuQCCoQ_mkyu7wuO';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let allowanceEligibilitySchemaReady=false;
 let people=[],personnelAll=[],dutyCycles=[],vehicles=[],projects=[],plans=[],planPeople=[],fuels=[],allowances=[],fuelBudgets=[],fuelBackendReady=false,cursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
 function localDate(y,m,d){const dt=new Date(y,m,d);return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`}
@@ -2453,6 +2458,9 @@ async function load(){
  q('plans').then(x=>x.filter(a=>a.status==='planned')),
  q('plan_personnel'),q('allowance_transactions'),q('personnel_duty_cycles')
  ]);
+ const eligibilityProbe=await db.from('plan_personnel').select('allowance_eligible').limit(1);
+ allowanceEligibilitySchemaReady=!eligibilityProbe.error;
+ if(eligibilityProbe.error&&eligibilityProbe.error.code!=='42703')console.warn('Could not verify per-attendee allowance schema',eligibilityProbe.error);
  try{[fuelBudgets,fuels]=await Promise.all([q('fuel_allocations'),q('fuel_refills')]);fuelBackendReady=true}catch(fuelError){console.warn('Fuel control schema unavailable',fuelError);fuelBudgets=[];fuels=[];fuelBackendReady=false}
  // When dated duty history exists, derive current personnel status from its date interval.
  // Keep the stored active flag for legacy personnel with no dated history.
@@ -2748,8 +2756,9 @@ function fillForm(){
     : '<option value="">ยังไม่มีข้อมูลโครงการ</option>');
  $('planVehicle').innerHTML=vehicles.length?vehicles.map(v=>`<option value="${v.id}">${esc(v.vehicle_type)} · ${esc(v.registration)}</option>`).join(''):'<option value="">ยังไม่มีข้อมูลรถ</option>';
  $('fuelVehicle').innerHTML=vehicles.length?vehicles.map(v=>`<option value="${v.id}">${esc(v.vehicle_type)} · ${esc(v.registration)}</option>`).join(''):'<option value="">ยังไม่มีข้อมูลรถ</option>';
- const groups=['กอ.รมน.จังหวัด ม.ห.','ชุดครูฝึก อพป.','กำลังพลชุดขุนด่าน']; $('personChecks').innerHTML=people.length?groups.map(g=>{const rows=people.filter(p=>p.personnel_section===g);return `<div class="person-group"><div class="person-group-title">${esc(g)} <span>(${rows.length})</span></div>${rows.length?rows.map(p=>`<label class="check"><input type="checkbox" value="${p.id}"> ${esc(p.full_name)}</label>`).join(''):'<div class="subtle">ยังไม่มีรายชื่อที่ระบุส่วนนี้</div>'}</div>`}).join(''):'<div class="empty">ยังไม่มีข้อมูลกำลังพล</div>';
+ const groups=['กอ.รมน.จังหวัด ม.ห.','ชุดครูฝึก อพป.','กำลังพลชุดขุนด่าน']; $('personChecks').innerHTML=people.length?groups.map(g=>{const rows=people.filter(p=>p.personnel_section===g);return `<div class="person-group"><div class="person-group-title">${esc(g)} <span>(${rows.length})</span></div>${rows.length?rows.map(p=>`<div class="person-entry"><label class="check"><input class="person-attendance" type="checkbox" value="${p.id}"> ${esc(p.full_name)}</label><label class="allowance-check"><input class="person-allowance" type="checkbox" data-personnel-id="${p.id}" checked> เบี้ยเลี้ยง</label></div>`).join(''):'<div class="subtle">ยังไม่มีรายชื่อที่ระบุส่วนนี้</div>'}</div>`}).join(''):'<div class="empty">ยังไม่มีข้อมูลกำลังพล</div>';
  const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=false;
+ document.querySelectorAll('#personChecks .person-allowance').forEach(x=>x.checked=true);
  toggleCustomProject();togglePlanType();
 } 
 function toggleCustomProject(){const p=projects.find(x=>x.id===$('planProject').value);const input=$('customProjectName');if(!input)return;const custom=!!p?.is_custom;input.classList.toggle('hidden',!custom);input.required=custom;if(custom&&!input.value)input.value=p.project_name==='ระบุเพิ่มเติม'?'':p.project_name;}
@@ -2758,18 +2767,20 @@ function updatePlanTransport(){togglePlanType();}
 function openPlan(d,id=''){
  $('planId').value=id;$('planDate').value=d;$('planEndDate').value=d;$('planType').value='project';$('planTransport').value='none';
  const day=plansOn(d);$('dayPlans').innerHTML=day.length?'<b>แผนที่ครอบคลุมวันที่ '+esc(d)+'</b>'+day.map(p=>`<div class="statline"><span>${p.plan_type==='official_trip'?'🧑‍💼 ไปราชการ':'🎯 '+esc(pname(p.project_id))}<br>👥 <b>กำลังพล:</b> ${peopleNames(p.id)}<br>💰 ${planAllowanceLabel(p)}<br>${p.transport_type==='none'?'🚫 ไม่ใช้รถ':p.transport_type==='private_vehicle'?'🚗 รถส่วนตัว':'🚙 '+esc(vname(p.vehicle_id))}<br>📅 ${esc(planStart(p))} ถึง ${esc(planEnd(p))}<br>💰 ${p.budget_type==='project'?'งบโครงการ':'งบทรงชีพ'}</span><span>${canManagePlan(p)?`<button type="button" class="secondary" onclick="openPlan('${esc(d)}','${p.id}')">แก้ไข</button> <button type="button" class="dangerbtn" onclick="deletePlan('${p.id}')">ลบ</button>`:'<span class="pill none">ดูอย่างเดียว</span>'}</span></div>`).join(''):'ยังไม่มีแผนในวันที่เลือก';
- if(id){const p=plans.find(x=>x.id===id);if(p){$('planType').value=p.plan_type||'project';$('planDate').value=planStart(p);$('planEndDate').value=planEnd(p);$('planProject').value=p.project_id||'';$('planVehicle').value=p.vehicle_id||'';$('planTransport').value=p.transport_type||'none';$('planBudget').value=p.budget_type||'sustainment';$('planDetail').value=cleanDetail(p.mission_detail);const cp=projects.find(x=>x.id===p.project_id);$('customProjectName').value=cp?.is_custom&&cp.project_name!=='ระบุเพิ่มเติม'?cp.project_name:'';const links=planPeople.filter(x=>x.plan_id===id);document.querySelectorAll('#personChecks input').forEach(c=>c.checked=links.some(x=>x.personnel_id===c.value));const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=peopleOnPlan(p.id).length>0&&!planClaimsAllowance(p);}}
- else{document.querySelectorAll('#personChecks input').forEach(c=>c.checked=false);const planProjectRows=(accessRole==='project_officer'||accessRole==='personnel_officer')?projects.filter(p=>accessProjectIds.map(String).includes(String(p.id))):projects;if(planProjectRows[0])$('planProject').value=planProjectRows[0].id;if(vehicles[0])$('planVehicle').value=vehicles[0].id;$('customProjectName').value='';$('planDetail').value='';const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=false;}
+ if(id){const p=plans.find(x=>x.id===id);if(p){$('planType').value=p.plan_type||'project';$('planDate').value=planStart(p);$('planEndDate').value=planEnd(p);$('planProject').value=p.project_id||'';$('planVehicle').value=p.vehicle_id||'';$('planTransport').value=p.transport_type||'none';$('planBudget').value=p.budget_type||'sustainment';$('planDetail').value=cleanDetail(p.mission_detail);const cp=projects.find(x=>x.id===p.project_id);$('customProjectName').value=cp?.is_custom&&cp.project_name!=='ระบุเพิ่มเติม'?cp.project_name:'';const links=planPeople.filter(x=>x.plan_id===id);document.querySelectorAll('#personChecks .person-attendance').forEach(c=>c.checked=links.some(x=>x.personnel_id===c.value));document.querySelectorAll('#personChecks .person-allowance').forEach(c=>{const link=links.find(x=>x.personnel_id===c.dataset.personnelId);c.checked=link?link.allowance_eligible!==false:true});const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=peopleOnPlan(p.id).length>0&&!planClaimsAllowance(p);}}
+ else{document.querySelectorAll('#personChecks .person-attendance').forEach(c=>c.checked=false);document.querySelectorAll('#personChecks .person-allowance').forEach(c=>c.checked=true);const planProjectRows=(accessRole==='project_officer'||accessRole==='personnel_officer')?projects.filter(p=>accessProjectIds.map(String).includes(String(p.id))):projects;if(planProjectRows[0])$('planProject').value=planProjectRows[0].id;if(vehicles[0])$('planVehicle').value=vehicles[0].id;$('customProjectName').value='';$('planDetail').value='';const noAllowance=$('noAllowancePersonnel');if(noAllowance)noAllowance.checked=false;}
  toggleCustomProject();togglePlanType();$('planValidation').className='notice';$('planValidation').textContent='ระบบจะตรวจ PERSON+ช่วงวันที่, VEHICLE+ช่วงวันที่ และกฎน้ำมันก่อน Submit';$('modal').classList.remove('hidden');
 }
 async function savePlan(e){
  e.preventDefault();
- const id=$('planId').value,plan_type=$('planType').value,start=$('planDate').value,endDate=$('planEndDate').value,existingPlan=id?plans.find(x=>x.id===id):null,project_id=plan_type==='official_trip'?null:($('planProject').value||null),transport_type=$('planTransport').value,vehicle_id=transport_type==='unit_vehicle'?($('planVehicle').value||null):null,budget_type=$('planBudget').value,mission_detail=$('planDetail').value.trim(),selected=[...document.querySelectorAll('#personChecks input:checked')].map(x=>x.value),noAllowancePersonnel=!!$('noAllowancePersonnel')?.checked,project=projects.find(x=>x.id===project_id);
+ const id=$('planId').value,plan_type=$('planType').value,start=$('planDate').value,endDate=$('planEndDate').value,existingPlan=id?plans.find(x=>x.id===id):null,project_id=plan_type==='official_trip'?null:($('planProject').value||null),transport_type=$('planTransport').value,vehicle_id=transport_type==='unit_vehicle'?($('planVehicle').value||null):null,budget_type=$('planBudget').value,mission_detail=$('planDetail').value.trim(),selected=[...document.querySelectorAll('#personChecks .person-attendance:checked')].map(x=>x.value),noAllowancePersonnel=!!$('noAllowancePersonnel')?.checked,allowanceByPerson=new Map([...document.querySelectorAll('#personChecks .person-allowance')].map(x=>[x.dataset.personnelId,x.checked])),selectedLinks=selected.map(personnel_id=>({personnel_id,allowance_eligible:!noAllowancePersonnel&&allowanceByPerson.get(personnel_id)!==false})),hasIneligibleAttendee=selectedLinks.some(x=>!x.allowance_eligible),project=projects.find(x=>x.id===project_id);
  if(id){const target=plans.find(x=>x.id===id);if(!target||!canManagePlan(target)){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่มีสิทธิแก้ไขแผนนี้ — แก้ไขได้เฉพาะรายการที่บัญชีนี้บันทึกเอง';return}}
  if(!id&&!['admin','personnel_officer','project_officer','personnel'].includes(accessRole)){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บัญชีนี้ไม่มีสิทธิ์ลงแผน';return}
  if(!id&&(accessRole==='project_officer'||accessRole==='personnel_officer')&&plan_type==='project'&&!accessProjectIds.map(String).includes(String(project_id))){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่มีสิทธิ์ลงข้อมูลในโครงการนี้ — บัญชีเจ้าหน้าที่ลงได้เฉพาะโครงการที่ได้รับมอบหมาย';return}
  if(!start||!endDate||endDate<start){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม';return}
  if(plan_type==='project'&&!project_id){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 กรุณาเลือกโครงการ';return}
+ if(transport_type==='none'&&!allowanceEligibilitySchemaReady){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ฐานข้อมูลยังไม่รองรับการเลือกไม่ใช้รถ — ต้องติดตั้ง Migration 20261224000100 ก่อน จึงจะบันทึกแผนรูปแบบนี้ได้ (ข้อมูลเดิมยังไม่ถูกแก้ไข)';return}
+ if(hasIneligibleAttendee&&!allowanceEligibilitySchemaReady){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ฐานข้อมูลยังไม่มีฟิลด์สิทธิเบี้ยเลี้ยงรายบุคคล — ต้องติดตั้ง Migration 20261224000100 ก่อน จึงจะบันทึกสิทธิ์แยกรายคนได้';return}
  if(plan_type==='official_trip'&&transport_type==='unit_vehicle'&&!vehicle_id){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 กรุณาเลือกรถหน่วยงาน';return}
  if(project?.is_custom&&!$('customProjectName').value.trim()){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 กรุณาระบุชื่อโครงการเพิ่มเติม';return}
 
@@ -2783,7 +2794,8 @@ async function savePlan(e){
  }
  for(const pid of selected){if(overlappingPlansForPerson(pid,start,endDate,id).length){const person=people.find(p=>p.id===pid);$('planValidation').className='notice bad';$('planValidation').textContent=`🔴 ${person?person.full_name:'กำลังพล'} ถูกใช้ในภารกิจที่ช่วงวันที่ทับซ้อนกัน`;return}}
  if(project?.is_custom){const customName=$('customProjectName').value.trim();const ucp=await db.from('projects').update({project_name:customName}).eq('id',project_id);if(ucp.error){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บันทึกชื่อโครงการเพิ่มเติมไม่สำเร็จ: '+ucp.error.message;return}project.project_name=customName;}
- const storedDetail=(noAllowancePersonnel?'[[PLAN_ALLOWANCE:non_claim]]\n':'')+mission_detail;
+ const storedDetail=(noAllowancePersonnel&&!allowanceEligibilitySchemaReady?'[[PLAN_ALLOWANCE:non_claim]]\n':'')+mission_detail;
+ const rowsForInsert=selectedLinks.map(x=>allowanceEligibilitySchemaReady?{plan_id:id||undefined,personnel_id:x.personnel_id,allowance_eligible:x.allowance_eligible}:{plan_id:id||undefined,personnel_id:x.personnel_id});
  // Keep the original creator when an existing plan is edited; set created_by only for new rows.
  const payload={plan_date:start,project_id,vehicle_id,budget_type,mission_detail:storedDetail,status:'planned',start_date:start,end_date:endDate,plan_type,transport_type};
  if(!authUser?.id){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 ไม่พบบัญชีผู้ใช้งานจาก Supabase Auth — ไม่สามารถบันทึกแผนได้';return}
@@ -2792,10 +2804,10 @@ async function savePlan(e){
    const old=plans.find(x=>x.id===id),oldLinks=planPeople.filter(x=>x.plan_id===id);
    const u=await db.from('plans').update(payload).eq('id',id);if(u.error){$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+u.error.message;return}
    const d=await db.from('plan_personnel').delete().eq('plan_id',id);if(d.error){await db.from('plans').update(old).eq('id',id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+d.error.message;return}
-   const ins=await db.from('plan_personnel').insert(selected.map(personnel_id=>({plan_id:id,personnel_id,allowance_eligible:!noAllowancePersonnel})));if(ins.error){await db.from('plan_personnel').delete().eq('plan_id',id);await db.from('plan_personnel').insert(oldLinks.map(x=>({plan_id:id,personnel_id:x.personnel_id,allowance_eligible:x.allowance_eligible!==false})));await db.from('plans').update(old).eq('id',id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บันทึกกำลังพลไม่สำเร็จ คืนค่าเดิมแล้ว: '+ins.error.message;return}
+   const ins=await db.from('plan_personnel').insert(rowsForInsert.map(({plan_id,...row})=>({plan_id:id,...row})));if(ins.error){await db.from('plan_personnel').delete().eq('plan_id',id);await db.from('plan_personnel').insert(oldLinks.map(x=>allowanceEligibilitySchemaReady?({plan_id:id,personnel_id:x.personnel_id,allowance_eligible:x.allowance_eligible!==false}):({plan_id:id,personnel_id:x.personnel_id})));await db.from('plans').update(old).eq('id',id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 บันทึกกำลังพลไม่สำเร็จ คืนค่าเดิมแล้ว: '+ins.error.message;return}
  }else{
    const r=await db.from('plans').insert({...payload,created_by:authUser.id}).select().single();if(r.error){$('planValidation').className='notice bad';$('planValidation').textContent=r.error.code==='42501'?'🔴 บัญชีนี้ไม่มีสิทธิ์บันทึกแผนในโครงการที่เลือกตามสิทธิ์ของ Supabase RLS':'🔴 '+r.error.message;return}
-   const ins=await db.from('plan_personnel').insert(selected.map(personnel_id=>({plan_id:r.data.id,personnel_id,allowance_eligible:!noAllowancePersonnel})));if(ins.error){await db.from('plans').delete().eq('id',r.data.id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+ins.error.message;return}
+   const ins=await db.from('plan_personnel').insert(selectedLinks.map(x=>allowanceEligibilitySchemaReady?({plan_id:r.data.id,personnel_id:x.personnel_id,allowance_eligible:x.allowance_eligible}):({plan_id:r.data.id,personnel_id:x.personnel_id})));if(ins.error){await db.from('plans').delete().eq('id',r.data.id);$('planValidation').className='notice bad';$('planValidation').textContent='🔴 '+ins.error.message;return}
  }
  $('modal').classList.add('hidden');await load();
 }
