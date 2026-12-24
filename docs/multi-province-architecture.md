@@ -24,6 +24,26 @@ Status: design / development branch only. No production database changes and no 
 - `user_roles` remains identity/legacy-role mapping during transition; provincial authorization comes from `province_memberships`. Do not broaden old roles to imply central access.
 - `login_history` is security telemetry rather than operational province data. Keep access restricted; optionally add province attribution only if a reliable membership snapshot is available at event time.
 
+## Test provinces and test topology
+The user has selected these two provinces as the non-production isolation test tenants:
+1. **ยโสธร** — test code `YST`
+2. **กาฬสินธุ์** — test code `KSN`
+
+The test environment must contain three distinct tenant contexts:
+- **มุกดาหาร (MDH)** — existing-data migration and baseline regression test.
+- **ยโสธร (YST)** — synthetic test tenant with synthetic users and records only.
+- **กาฬสินธุ์ (KSN)** — synthetic test tenant with synthetic users and records only.
+
+Do not copy real personnel, operational, vehicle, financial, or user data from Mukdahan into YST or KSN. Create clearly synthetic fixtures for the two test tenants. Use separate test identities for each province and at least one central administrator identity. The YST and KSN records must be created only in an isolated development/test database after it is provisioned and verified; do not add them as active production province rows through the draft migration. This selection defines the test cases, not authorization to create production province records.
+
+Minimum isolation test matrix:
+- YST user can read/write only YST rows; cannot select, insert against, update, or delete MDH/KSN rows.
+- KSN user can read/write only KSN rows; cannot select, insert against, update, or delete MDH/YST rows.
+- MDH user can read/write only MDH rows; cannot access YST/KSN rows.
+- Central administrator can read and compare all three tenants; writes require the explicit central permission for the operation.
+- Cross-tenant foreign-key attempts (for example, YST plan linked to KSN vehicle/personnel) must fail at the database layer.
+- Repeat the tests through direct API/PostgREST calls, RPCs, nested relations, exports, triggers, audit logs and storage—not only through the UI.
+
 ## Integrity and isolation requirements
 1. Use tenant-aware helper functions based on `auth.uid()`, active membership and central-admin membership. Do not trust a client-supplied province_id.
 2. Rewrite every RLS policy for SELECT/INSERT/UPDATE/DELETE; a frontend filter is not a security boundary.
@@ -39,7 +59,7 @@ Status: design / development branch only. No production database changes and no 
 4. **Integrity hardening** — validate no null province IDs, no cross-province references, no orphan records; add composite unique constraints/FKs; only then set NOT NULL on required tenant-owned tables.
 5. **Authorization and RLS** — deploy tenant helper functions and replace policies table-by-table. Ensure central admins can read all provinces while province members cannot read another province. Validate writes against membership and role.
 6. **Application changes** — province context selector for central users; province context locked to membership for provincial users; approval workflow; province-aware CRUD, reports and dashboards. Never trust browser local state as authorization.
-7. **Verification / pilot** — test two synthetic provinces and users with direct PostgREST/API requests, not just UI. Test read/write/update/delete, nested joins, exports, RPCs, triggers, storage objects and audit visibility. Pilot with MDH first.
+7. **Verification / pilot** — run the MDH baseline regression and the YST/KSN isolation test matrix in the isolated test environment. Test read/write/update/delete, nested joins, exports, RPCs, triggers, storage objects and audit visibility.
 8. **Cutover** — only after explicit approval, backup verification, sign-off and maintenance window. Deploy app and apply migrations as separate controlled actions.
 
 ## Current-schema findings to address before production migration
